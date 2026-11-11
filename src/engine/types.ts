@@ -414,6 +414,8 @@ export interface Settings {
   music: boolean;
   sfx: boolean;
   readAloudHe: boolean;
+  /** Show Hebrew text with niqqud (vowel marks). Display only: speech and data stay unpointed. */
+  niqqud: boolean;
   reducedMotion: boolean;
   /** Developer testing tool: simulated time offset in ms (clearly labelled in UI). */
   devTimeOffsetMs: number;

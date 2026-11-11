@@ -23,6 +23,7 @@ export const defaultSettings: Settings = {
   music: false,
   sfx: true,
   readAloudHe: true,
+  niqqud: true,
   reducedMotion: false,
   devTimeOffsetMs: 0,
 };
@@ -165,6 +166,7 @@ function normSettings(x: unknown): Settings {
     music: bool(x.music, defaultSettings.music),
     sfx: bool(x.sfx, defaultSettings.sfx),
     readAloudHe: bool(x.readAloudHe, defaultSettings.readAloudHe),
+    niqqud: bool(x.niqqud, defaultSettings.niqqud),
     reducedMotion: bool(x.reducedMotion, defaultSettings.reducedMotion),
     devTimeOffsetMs: num(x.devTimeOffsetMs),
   };

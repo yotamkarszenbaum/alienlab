@@ -304,6 +304,23 @@ export function WordOption({ option, state, onClick, disabled }: { option: Choic
   );
 }
 
+// ------------------------------ Task line ----------------------------------
+
+/**
+ * What to do on this screen, in a few words, always visible (Kosmo's bubble
+ * changes with hints and feedback; this line does not).
+ */
+export function TaskLine({ children, icon = '👆', testId = 'task-line' }: { children: ReactNode; icon?: string; testId?: string }) {
+  return (
+    <p data-testid={testId} className="task-line anim-nudge self-center inline-flex items-center justify-center gap-2 text-lg sm:text-xl font-extrabold text-primary-dark text-center">
+      <span aria-hidden className="text-2xl leading-none">
+        {icon}
+      </span>
+      <span>{children}</span>
+    </p>
+  );
+}
+
 // ------------------------------ Help / hints -------------------------------
 
 export function HelpButton({ onClick, level, testId = 'help-btn' }: { onClick: () => void; level: number; testId?: string }) {
@@ -365,6 +382,17 @@ export function SoundToggles() {
         onClick={() => setSettings({ sfx: !data.settings.sfx })}
       >
         <IconBell size={24} />
+      </button>
+      <button
+        type="button"
+        className="icon-btn text-2xl font-extrabold leading-none"
+        aria-pressed={data.settings.niqqud}
+        aria-label={data.settings.niqqud ? 'הסרת הניקוד מהטקסט' : 'הוספת ניקוד לטקסט'}
+        title="ניקוד"
+        data-testid="niqqud-toggle"
+        onClick={() => setSettings({ niqqud: !data.settings.niqqud })}
+      >
+        <span aria-hidden>אָ</span>
       </button>
     </div>
   );

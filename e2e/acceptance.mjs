@@ -37,7 +37,8 @@ function helpers(page) {
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('alienlab:save') || 'null'));
   const stepId = () => page.getAttribute('[data-testid=unit-screen]', 'data-step');
   const stepType = () => page.getAttribute('[data-testid=unit-screen]', 'data-step-type');
-  const text = (sel) => page.locator(sel).first().innerText();
+  // niqqud is display-only: compare the letters
+  const text = async (sel) => plain(await page.locator(sel).first().innerText());
   const exists = async (sel) => (await page.locator(sel).count()) > 0;
   const overflowX = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -84,7 +85,7 @@ function helpers(page) {
     const prompt = await page.getAttribute('[data-testid=mission-step]', 'data-prompt');
     if (await exists('[data-testid=mission-kosmo][data-stage=kosmo]')) {
       const ok = (await page.getAttribute('[data-testid=mission-kosmo]', 'data-kosmo-correct')) === 'true';
-      const pick = await page.locator('[data-testid=kosmo-options] button:has-text("קוסמו בחר")').first().getAttribute('data-testid');
+      const pick = await page.locator('[data-testid=kosmo-options] button').evaluateAll((bs) => bs.find((b) => b.textContent.replace(/[\u0591-\u05C7]/g, '').includes('קוסמו בחר'))?.dataset.testid ?? null);
       if (onKosmo) await onKosmo({ prompt, ok, pick });
       await click(ok ? '[data-testid=kosmo-right]' : '[data-testid=kosmo-wrong]');
       if (ok) {
@@ -221,15 +222,24 @@ function helpers(page) {
   return { click, save, stepId, stepType, text, exists, overflowX, answerQuestions, doTeach, doMission, missionStep, doReminder, doBuild, doSpell, doFill, doMixup, playUnit };
 }
 
+/** Text without niqqud (the game shows vowel marks; the checks compare letters). */
+function plain(t) {
+  return (t ?? '').replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
+}
+
+/** The intro has a few slides; click "next" until the start button shows. */
+async function skipIntro(h) {
+  for (let k = 0; k < 8 && !(await h.exists('[data-testid=intro-start]')); k++) await h.click('[data-testid=intro-next]');
+  await h.click('[data-testid=intro-start]');
+}
+
 async function startNewGame(page, h, level = 1) {
   await page.goto(BASE_URL);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await h.click('[data-testid=start-btn]');
   await h.click(`[data-testid=level-${level}]`);
-  await h.click('[data-testid=intro-next]');
-  await h.click('[data-testid=intro-next]');
-  await h.click('[data-testid=intro-start]');
+  await skipIntro(h);
 }
 
 async function gotoParents(page, h) {
@@ -264,10 +274,14 @@ const levelInputs = await page.locator('input, textarea, select').count();
 await page.screenshot({ path: SHOTS + 'd01b-level.png', fullPage: true });
 await h.click('[data-testid=level-1]');
 await page.screenshot({ path: SHOTS + 'd02-intro.png' });
-await h.click('[data-testid=intro-next]');
-await h.click('[data-testid=intro-next]');
+for (let k = 0; k < 8 && !(await h.exists('[data-testid=intro-start]')); k++) await h.click('[data-testid=intro-next]');
+const howTo = await h.exists('[data-testid=how-to-play]');
+await page.screenshot({ path: SHOTS + 'd02b-howto.png' });
 await h.click('[data-testid=intro-start]');
 const inLab = await h.exists('[data-testid=lab-screen]');
+const startHere = await h.exists('[data-testid=station-earth][data-start-here=true] [data-testid=start-here]');
+const labLine = await h.text('[data-testid=alien-line]');
+note('הוראות ברורות בהתחלה', `שקופית "ככה משחקים" לפני המשחק: ${howTo}; במעבדה סימון "מתחילים כאן" על התחנה הראשונה: ${startHere}; קוסמו אומר: "${labLine}"`, howTo && startHere && labLine.includes('לחצו על התחנה הראשונה'));
 record(1, 'פתיחת משחק חדש', 'דפדפן נקי, ללא שמירה', 'כניסה → "התחל משחק" → בחירת רמה לפי טווח גילים → היכרות → "בואו נתחיל"', 'הגעה למעבדה בלי הרשמה ובלי שדות קלט', `כפתור התחלה: ${hasStart}, שדות קלט במסך הפתיחה ובבחירת הרמה: ${inputsOnHome + levelInputs}, מסך בחירת רמה (ללא שאלת גיל מדויק): ${levelScreen}, הגיע למעבדה: ${inLab}`, hasStart && inputsOnHome === 0 && levelInputs === 0 && levelScreen && inLab);
 await page.screenshot({ path: SHOTS + 'd03-lab.png' });
 const workshopLockedAtStart = (await page.getAttribute('[data-testid=workshop-card]', 'data-open')) === 'false';
@@ -281,7 +295,7 @@ note('ניסיון לגשת ליחידה נעולה', `נשאר במעבדה ו�
 await h.click('[data-testid=station-earth]');
 const dirInfo = await page.evaluate(() => {
   const en = document.querySelector('[data-testid=alien-line] bdi.en');
-  return { dir: document.documentElement.dir, lang: document.documentElement.lang, enDir: en ? getComputedStyle(en).direction : null, line: document.querySelector('[data-testid=alien-line]')?.textContent };
+  return { dir: document.documentElement.dir, lang: document.documentElement.lang, enDir: en ? getComputedStyle(en).direction : null, line: document.querySelector('[data-testid=alien-line]')?.textContent.replace(/[\u0591-\u05C7]/g, '') };
 });
 const hasHebrew = /[֐-׿]/.test(dirInfo.line ?? '');
 record(2, 'הוראות בעברית וכיוון כתיבה', 'מסך גילוי המילה הראשונה', 'בדיקת dir/lang של הדף ושל מילה באנגלית בתוך משפט', 'דף RTL בעברית; מילה אנגלית מוצגת LTR', `dir=${dirInfo.dir}, lang=${dirInfo.lang}, טקסט עברי: ${hasHebrew}, כיוון המילה האנגלית: ${dirInfo.enDir}`, dirInfo.dir === 'rtl' && dirInfo.lang === 'he' && hasHebrew && dirInfo.enDir === 'ltr');
@@ -297,7 +311,7 @@ await page.screenshot({ path: SHOTS + 'd04-discover.png', fullPage: true });
 await h.click('[data-testid=word-speak]', 3200);
 const fallback = await h.exists('[data-testid=discover-step] [data-testid=speech-fallback]');
 const fallbackText = fallback ? await h.text('[data-testid=discover-step] [data-testid=speech-fallback]') : '';
-const sayVisible = (await h.text('[data-testid=discover-step]')).includes('אֶפֶּל');
+const sayVisible = (await h.text('[data-testid=discover-step]')).includes(plain('אֶפֶּל'));
 const audioA = fallback && sayVisible;
 await h.click('[data-testid=next-btn]');
 
@@ -317,7 +331,7 @@ await page.waitForSelector('[data-testid=choice-question]');
 // Section 15: continue before answering (a child taps the greyed-out button)
 await page.locator('[data-testid=next-btn]').click({ force: true });
 await sleep(W);
-const lockedMsg = await page.locator('text=קודם בוחרים תמונה').count();
+const lockedMsg = await page.evaluate(() => (document.body.innerText.replace(/[\u0591-\u05C7]/g, '').includes('קודם בוחרים תמונה') ? 1 : 0));
 note('לחיצה על "המשך" לפני שבחרו תשובה', `נשאר באותה שאלה והוצגה הודעה ידידותית: ${lockedMsg > 0}`, lockedMsg > 0 && (await h.stepId()) === 'ball-practice');
 await h.click('[data-testid=help-btn]');
 const hint1 = await h.exists('[data-testid=hint-panel][data-level="1"]');
@@ -492,7 +506,7 @@ await h.playUnit({
     await h.click('[data-testid=help-alien-btn]');
     // Diagnosis: what does Kosmo think RED means?
     await page.waitForSelector('[data-testid=diagnose-options]');
-    const diagOpts = await page.locator('[data-testid=diagnose-options] button').evaluateAll((b) => b.map((x) => `${x.innerText.trim()}${x.dataset.correct === 'true' ? '✓' : ''}`));
+    const diagOpts = await page.locator('[data-testid=diagnose-options] button').evaluateAll((b) => b.map((x) => `${x.innerText.replace(/[\u0591-\u05C7]/g, '').trim()}${x.dataset.correct === 'true' ? '✓' : ''}`));
     await page.screenshot({ path: SHOTS + 'd11b-diagnose.png', fullPage: true });
     await h.click('[data-testid=diagnose-options] button[data-correct=false]');
     const diagHint = await h.text('[data-testid=alien-line]');
@@ -530,7 +544,7 @@ await h.playUnit({
     // RED APPLE: RED was taught in the teach step, APPLE was shown in the first mission → Kosmo does it alone
     const kosmoFirst = await h.exists('[data-testid=mission-kosmo][data-stage=kosmo]');
     const kosmoOk = (await page.getAttribute('[data-testid=mission-kosmo]', 'data-kosmo-correct')) === 'true';
-    const kosmoPick = await page.locator('[data-testid=kosmo-options] button:has-text("קוסמו בחר")').first().getAttribute('data-testid');
+    const kosmoPick = await page.locator('[data-testid=kosmo-options] button').evaluateAll((bs) => bs.find((b) => b.textContent.replace(/[\u0591-\u05C7]/g, '').includes('קוסמו בחר'))?.dataset.testid ?? null);
     await page.screenshot({ path: SHOTS + 'd14a-kosmo-alone.png', fullPage: true });
     await h.click('[data-testid=kosmo-right]');
     await h.click('[data-testid=next-btn]');
@@ -594,6 +608,8 @@ await h.click('[data-testid=back-to-lab]');
 // ---- Test 16: delayed review
 const reviewBefore = await h.exists('[data-testid=review-station]');
 await gotoParents(page, h);
+const parentsPlain = await page.evaluate(() => !/[\u05B0-\u05BC]/.test(document.querySelector('[data-testid=parents-dashboard]')?.textContent ?? 'x'));
+note('אזור ההורים בלי ניקוד', `טקסט בלי סימני ניקוד: ${parentsPlain}`, parentsPlain);
 await h.click('[data-testid=time-travel]');
 await h.click('[data-testid=home-btn]');
 await h.click('[data-testid=continue-btn]');
@@ -746,7 +762,7 @@ record(20, 'איפוס נתונים', 'משחק עם התקדמות מלאה', '
 await page.evaluate(() => localStorage.setItem('alienlab:save', '{oops'));
 await page.reload();
 await sleep(500);
-const corruptMsg = await page.locator('text=לא הצלחנו לקרוא את השמירה הקודמת').count();
+const corruptMsg = await page.evaluate(() => (document.body.innerText.replace(/[\u0591-\u05C7]/g, '').includes('לא הצלחנו לקרוא את השמירה הקודמת') ? 1 : 0));
 const backup = await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('alienlab:save-backup:')));
 note('נתוני שמירה פגומים', `הודעה ידידותית: ${corruptMsg > 0}; גיבוי של הנתונים הפגומים נשמר: ${backup}; אפשר להתחיל: ${await h.exists('[data-testid=start-btn]')}`, corruptMsg > 0 && backup);
 
@@ -757,9 +773,7 @@ record(19, 'תפעול ללא גרירה', 'כל הריצה', 'כל המשימו
 // ---- Section 15: browser back goes to a safe screen
 await h.click('[data-testid=start-btn]');
 await h.click('[data-testid=level-1]');
-await h.click('[data-testid=intro-next]');
-await h.click('[data-testid=intro-next]');
-await h.click('[data-testid=intro-start]');
+await skipIntro(h);
 await h.click('[data-testid=station-earth]');
 await page.goBack();
 await sleep(600);
@@ -804,6 +818,19 @@ const noFallback = !(await hv.exists('[data-testid=discover-step] [data-testid=s
 // Section 15: a child who does not choose an answer gets a gentle nudge (no timer, no penalty)
 await hv.click('[data-testid=next-btn]');
 await pv.waitForSelector('[data-testid=choice-question]');
+const taskLine = await hv.text('[data-testid=choice-question] [data-testid=task-line]');
+const marks = () => pv.evaluate(() => (document.querySelector('[data-testid=alien-line]')?.textContent.match(/[\u05B0-\u05BC]/g) ?? []).length);
+const lettersOf = () => pv.evaluate(() => document.querySelector('[data-testid=alien-line]')?.textContent.replace(/[\u0591-\u05C7]/g, ''));
+const marksOn = await marks();
+const lettersOn = await lettersOf();
+await pv.screenshot({ path: SHOTS + 'd06b-niqqud.png' });
+await hv.click('[data-testid=niqqud-toggle]');
+const marksOff = await marks();
+const lettersOff = await lettersOf();
+await hv.click('[data-testid=niqqud-toggle]');
+const marksBack = await marks();
+note('שורת "מה עושים עכשיו" בשאלה', `"${taskLine}"`, taskLine.includes('לחצו על התמונה'));
+note('ניקוד בטקסט (ברירת מחדל) ומתג ניקוד', `סימני ניקוד בשורה של קוסמו: ${marksOn}; אחרי כיבוי: ${marksOff}; אחרי הדלקה: ${marksBack}; האותיות זהות: ${lettersOn === lettersOff}`, marksOn > 5 && marksOff === 0 && marksBack === marksOn && lettersOn === lettersOff);
 await sleep(17000);
 const nudge = await hv.text('[data-testid=alien-line]');
 note('ילד שאינו בוחר תשובה', `אחרי 17 שניות בלי בחירה: "${nudge}"; עדיין באותה שאלה: ${(await hv.stepId()) === 'apple-practice'}`, nudge.includes('קחו את הזמן') && (await hv.stepId()) === 'apple-practice');
@@ -811,9 +838,95 @@ await sleep(1500);
 const allSpoken = await pv.evaluate(() => window.__spoken.map((x) => x.text));
 const withEmoji = allSpoken.filter((t) => /[\p{Extended_Pictographic}\u2190-\u21FF\u2700-\u27BF]/u.test(t));
 const nudgeSpoken = allSpoken.find((t) => t.includes('קחו את הזמן'));
+const spokenPointed = allSpoken.filter((t) => /[\u0591-\u05C7]/.test(t));
+note('הקול מקבל טקסט בלי ניקוד', `קטעים עם סימני ניקוד שנשלחו לקול: ${spokenPointed.length}`, allSpoken.length > 3 && spokenPointed.length === 0);
 note('קוסמו לא מקריא אימוג\'י וסימנים', `נשלחו לקול ${allSpoken.length} קטעים; עם אימוג'י או סימן: ${withEmoji.length}; השורה "קחו את הזמן 🙂" הוקראה כך: "${nudgeSpoken ?? '—'}"`, allSpoken.length > 3 && withEmoji.length === 0 && !!nudgeSpoken && !nudgeSpoken.includes('🙂'));
 record(4, 'השמעת מילה', 'מסך גילוי APPLE', 'לחיצה על כפתור השמע (א) במכשיר עם קול אנגלי, (ב) במכשיר בלי קולות', 'השמעה בפועל, או מצב חלופי ברור', `(א) נשלח למנוע הדיבור: ${JSON.stringify(spoken.find((s) => s.text === 'APPLE'))}, בלי הודעת "אין קול": ${noFallback}; (ב) Chrome ללא קולות: הוצג "${fallbackText.replace(/\s+/g, ' ')}"`, !!spoken.find((s) => s.text === 'APPLE' && s.lang === 'en-US') && noFallback && audioA);
 await ctxVoice.close();
+
+// =========================================================================
+// Phones: sound only after a tap (iPhone rules for speech, mobile autoplay
+// rules for Web Audio, and the silent switch through navigator.audioSession)
+// =========================================================================
+const phoneBrowser = await chromium.launch({
+  executablePath: CHROME,
+  args: ['--no-sandbox', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run', '--autoplay-policy=user-gesture-required'],
+});
+const ctxPhone = await phoneBrowser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+await ctxPhone.addInitScript(() => {
+  // Speech that behaves like Safari on iPhone: speak() is ignored until it is
+  // once called inside a tap. This listener is registered before the game's.
+  window.__spoken = [];
+  window.__ignored = 0;
+  let inTap = false;
+  let unlocked = false;
+  for (const t of ['pointerup', 'touchend', 'click', 'keydown'])
+    window.addEventListener(t, () => {
+      inTap = true;
+      setTimeout(() => (inTap = false), 0);
+    }, { capture: true });
+  const voices = [
+    { lang: 'en-US', name: 'Samantha', localService: true, default: true, voiceURI: 'x' },
+    { lang: 'he-IL', name: 'Carmit', localService: true, default: false, voiceURI: 'y' },
+  ];
+  window.SpeechSynthesisUtterance = class {
+    constructor(t) {
+      this.text = t;
+    }
+  };
+  const synth = {
+    paused: false,
+    speaking: false,
+    getVoices: () => voices,
+    speak: (u) => {
+      if (inTap) unlocked = true;
+      if (!unlocked) {
+        window.__ignored++;
+        return;
+      }
+      setTimeout(() => {
+        if (u.volume !== 0) window.__spoken.push(u.text);
+        u.onstart?.();
+        setTimeout(() => u.onend?.(), 60);
+      }, 20);
+    },
+    cancel: () => {},
+    resume: () => {},
+    addEventListener: () => {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' }, configurable: true });
+  // remember every AudioContext the game creates
+  const AC = window.AudioContext;
+  window.__ctxs = [];
+  window.AudioContext = class extends AC {
+    constructor(...a) {
+      super(...a);
+      window.__ctxs.push(this);
+    }
+  };
+});
+const pp = await ctxPhone.newPage();
+const hp = helpers(pp);
+await startNewGame(pp, hp);
+await hp.click('[data-testid=station-earth]');
+await sleep(1500);
+await hp.click('[data-testid=word-speak]', 1200);
+await hp.click('[data-testid=niqqud-toggle]'); // any tap; then turn music on
+await hp.click('[data-testid=niqqud-toggle]');
+await pp.click('button[aria-label="הפעלת מוזיקת רקע"]');
+await sleep(1500);
+const phone = await pp.evaluate(() => ({ spoken: window.__spoken, ignored: window.__ignored, session: navigator.audioSession.type, ctx: window.__ctxs.map((c) => c.state) }));
+const discoverSaid = phone.spoken.find((t) => t.includes('תפוח'));
+const noFallbackPhone = !(await hp.exists('[data-testid=discover-step] [data-testid=speech-fallback]'));
+note(
+  'צליל בטלפון (חוקי אייפון ואנדרואיד)',
+  `קוסמו הקריא: "${(discoverSaid ?? '—').slice(0, 50)}…"; APPLE הושמע: ${phone.spoken.includes('APPLE')}; בלי הודעת "אין קול": ${noFallbackPhone}; סוג השמע אחרי נגיעה: ${phone.session}; מצב Web Audio: ${phone.ctx.join(',') || 'לא נוצר'}`,
+  !!discoverSaid && phone.spoken.includes('APPLE') && noFallbackPhone && phone.session === 'playback' && phone.ctx.length > 0 && phone.ctx.every((s) => s === 'running'),
+);
+await pp.screenshot({ path: SHOTS + 'm00-phone-sound.png' });
+await ctxPhone.close();
+await phoneBrowser.close();
 
 // =========================================================================
 // Level 3 (ages 10–12): extra words + building words from letters
@@ -1073,9 +1186,7 @@ await checkLayout('level');
 await pm.screenshot({ path: SHOTS + 'm01b-level.png', fullPage: true });
 await hm.click('[data-testid=level-1]');
 await checkLayout('intro');
-await hm.click('[data-testid=intro-next]');
-await hm.click('[data-testid=intro-next]');
-await hm.click('[data-testid=intro-start]');
+await skipIntro(hm);
 await checkLayout('lab');
 await pm.screenshot({ path: SHOTS + 'm02-lab.png', fullPage: true });
 await hm.click('[data-testid=station-earth]');

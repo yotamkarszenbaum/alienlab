@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AlienMood } from '../../components/Alien';
 import { ItemArt } from '../../components/ItemArt';
-import { AlienStage, BigButton, HelpButton, HintPanel, SpeakButton } from '../../components/ui';
+import { AlienStage, BigButton, HelpButton, HintPanel, SpeakButton, TaskLine } from '../../components/ui';
 import { IconArrowLeft } from '../../components/Icons';
 import { initialSupport, onHelp, onWrong, type SupportState } from '../../engine/hints';
 import { seededShuffle } from '../../engine/alienMind';
@@ -174,6 +174,7 @@ function SpellWord({ word, taskId, onComplete, continueLabel }: { word: WordDef;
             )}
           </p>
         )}
+        {!done && <TaskLine>לחצו על האותיות לפי הסדר</TaskLine>}
         <div dir="ltr" className={`flex gap-2 sm:gap-3 justify-center ${shake ? 'anim-shake' : ''}`} data-testid="spell-slots" aria-label="המשבצות של המילה">
           {target.map((ch, i) => {
             const t = tileById(slots[i]);

@@ -1,30 +1,76 @@
 // Interface sounds and soft background music, synthesised with Web Audio
 // (no audio files). Music and interface sounds are muted independently of
 // word pronunciation.
+//
+// Phones only let a page make sound after a tap, and only from inside the tap:
+// - the AudioContext starts "suspended" and must be resumed during a tap
+//   (iOS can also put it back to "interrupted" after a call or a lock);
+// - on iPhone, Web Audio is silenced by the ring/silent switch unless the page
+//   asks for the "playback" audio session (the same rule videos follow).
+// unlockSfx() is called from a tap listener (see unlock.ts) and handles both.
 type Sfx = 'tap' | 'correct' | 'tryAgain' | 'unlock' | 'think' | 'pop' | 'teach';
 
 let ctx: AudioContext | null = null;
 let sfxOn = true;
 let musicOn = false;
 let musicTimer: number | null = null;
+let primed = false;
+let resumeUntil = 0;
 
-function ac(): AudioContext | null {
+function create(): AudioContext | null {
   try {
     if (!ctx) {
       const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!C) return null;
       ctx = new C();
     }
-    if (ctx.state === 'suspended') void ctx.resume();
     return ctx;
   } catch {
     return null;
   }
 }
 
-function tone(freq: number, start: number, dur: number, type: OscillatorType = 'triangle', vol = 0.12) {
-  const c = ac();
+/** Sound may be scheduled now: the context runs, or a tap has just asked it to resume. */
+function ready(c: AudioContext): boolean {
+  return c.state === 'running' || performance.now() < resumeUntil;
+}
+
+/** Called synchronously from inside a tap (pointerup / touchend / click / keydown). */
+export function unlockSfx() {
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback';
+  } catch {
+    /* not supported */
+  }
+  const c = create();
   if (!c) return;
+  if (c.state !== 'running') {
+    resumeUntil = performance.now() + 600;
+    try {
+      void c.resume().catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!primed) {
+    // Old iOS versions also want a sound started inside the tap: a silent one-sample buffer.
+    primed = true;
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.connect(c.destination);
+      s.start(0);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+function tone(freq: number, start: number, dur: number, type: OscillatorType = 'triangle', vol = 0.12) {
+  const c = create();
+  if (!c || !ready(c)) return;
   const t = c.currentTime + start;
   const o = c.createOscillator();
   const g = c.createGain();
@@ -78,6 +124,9 @@ let step = 0;
 function musicTick() {
   if (!musicOn) return;
   if (document.hidden) return;
+  // While the context waits for a tap, its clock stands still: notes scheduled
+  // now would all sound at once when it resumes. Skip them instead.
+  if (!ctx || ctx.state !== 'running') return;
   const f = MELODY[step % MELODY.length];
   tone(f / 2, 0, 0.5, 'sine', 0.025);
   if (step % 4 === 0) tone(f / 4, 0, 1.2, 'sine', 0.02);
@@ -91,10 +140,14 @@ export function setSfxEnabled(on: boolean) {
 export function setMusicEnabled(on: boolean) {
   musicOn = on;
   if (on && musicTimer === null) {
-    ac();
     musicTimer = window.setInterval(musicTick, 480);
   } else if (!on && musicTimer !== null) {
     window.clearInterval(musicTimer);
     musicTimer = null;
   }
+}
+
+/** For the parents' sound check and tests. */
+export function audioState(): string {
+  return ctx ? ctx.state : 'none';
 }

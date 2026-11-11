@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { AlienMood } from '../../components/Alien';
 import { ItemArt } from '../../components/ItemArt';
-import { AlienStage, BigButton, HelpButton, HintPanel } from '../../components/ui';
+import { AlienStage, BigButton, HelpButton, HintPanel, TaskLine } from '../../components/ui';
 import { IconArrowLeft } from '../../components/Icons';
 import { initialSupport, onHelp, onWrong, type SupportState } from '../../engine/hints';
 import { seededShuffle } from '../../engine/alienMind';
@@ -83,6 +83,7 @@ function FillSentence({ def, taskId, onComplete, continueLabel }: { def: FillDef
           {def.after && <span>{def.after}</span>}
         </p>
         <p className="text-xl font-bold">{def.hebrew}</p>
+        {!done && <TaskLine>לחצו על המילה שחסרה במשפט</TaskLine>}
         <div dir="ltr" className="flex gap-3 flex-wrap justify-center" data-testid="fill-bank">
           {visible.map((c) => {
             const isWrong = wrong.includes(c);

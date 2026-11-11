@@ -9,6 +9,7 @@ export type Lang = 'en' | 'he';
 export type SpeechStatus = 'unknown' | 'ok' | 'unavailable';
 
 const status: Record<Lang, SpeechStatus> = { en: 'unknown', he: 'unknown' };
+const START_TIMEOUT_MS = 4000;
 const listeners = new Set<() => void>();
 let voices: SpeechSynthesisVoice[] = [];
 let voicesLoaded = false;
@@ -78,6 +79,48 @@ export function initSpeech() {
   setTimeout(refreshVoices, 1200);
 }
 
+// Phones only speak after a tap:
+// - iPhone/iPad ignore speechSynthesis.speak() until it has once been called
+//   *inside* a tap. Our speak() runs a moment after the tap (it waits for the
+//   previous line to be cancelled), so a tap listener (unlock.ts) speaks one
+//   silent utterance first.
+// - Chrome (Android too) rejects speech before the page's first tap with a
+//   "not-allowed" error. That is not a missing voice: we skip such attempts and
+//   never mark the voice as unavailable because of them.
+let unlocked = false;
+
+export function unlockSpeech() {
+  const s = synth();
+  if (!s) return;
+  try {
+    // iOS sometimes leaves the queue paused after the page was in the background.
+    if (s.paused) s.resume();
+  } catch {
+    /* ignore */
+  }
+  if (unlocked) return;
+  unlocked = true;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    s.speak(u);
+  } catch {
+    /* ignore */
+  }
+  refreshVoices();
+}
+
+/** False only when the browser tells us no tap has happened yet on this page. */
+function mayAutoplay(): boolean {
+  if (unlocked) return true;
+  try {
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    return ua ? ua.hasBeenActive : true;
+  } catch {
+    return true;
+  }
+}
+
 export function getSpeechStatus(lang: Lang): SpeechStatus {
   return status[lang];
 }
@@ -131,18 +174,26 @@ function speakOne(text: string, lang: Lang, rate: number, token: number): Promis
       };
       u.onerror = (e) => {
         // "interrupted"/"canceled" happen when the child taps again — not a failure.
+        // "not-allowed" means "no tap yet" (Chrome) — the voice itself is fine.
         const err = (e as SpeechSynthesisErrorEvent).error;
-        if (err === 'interrupted' || err === 'canceled') return finish(started);
+        if (err === 'interrupted' || err === 'canceled' || err === 'not-allowed') return finish(started);
         setStatus(lang, 'unavailable');
         finish(false);
       };
       s.speak(u);
       setTimeout(() => {
-        if (!started && !done && token === speakToken) {
-          if (status[lang] !== 'ok') setStatus(lang, 'unavailable');
-          finish(false);
+        if (started || done || token !== speakToken) return;
+        // Some Android voices never fire "start" but do speak.
+        if (s.speaking) {
+          started = true;
+          setStatus(lang, 'ok');
+          return;
         }
-      }, 2500);
+        // Silence with a voice installed = blocked or slow (phones), not missing.
+        // Only a browser that lists no voice at all for the language counts as "no voice".
+        if (status[lang] !== 'ok' && !voicesFor(lang).length) setStatus(lang, 'unavailable');
+        finish(false);
+      }, START_TIMEOUT_MS);
     } catch {
       setStatus(lang, 'unavailable');
       finish(false);
@@ -186,6 +237,7 @@ export async function speak(rawText: string, lang: Lang, rate?: number): Promise
     setStatus(lang, 'unavailable');
     return false;
   }
+  if (!mayAutoplay()) return false;
   const token = ++speakToken;
   try {
     s.cancel();
@@ -219,6 +271,7 @@ export async function speakMixed(rawText: string): Promise<boolean> {
   if (!text) return false;
   const s = synth();
   if (!s) return false;
+  if (!mayAutoplay()) return false;
   const token = ++speakToken;
   try {
     s.cancel();

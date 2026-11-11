@@ -3,6 +3,7 @@ import type { SaveData, Settings } from '../engine/types';
 import { clearSave, loadSave, newSave, writeSave, type LoadStatus } from '../engine/storage';
 import { now, setTimeOffset } from '../engine/clock';
 import { setMusicEnabled, setSfxEnabled } from '../audio/sfx';
+import { setNiqqud } from '../components/niqqudDom';
 
 interface GameCtx {
   data: SaveData;
@@ -30,6 +31,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setTimeOffset(data.settings.devTimeOffsetMs);
     setSfxEnabled(data.settings.sfx);
     setMusicEnabled(data.settings.music);
+    setNiqqud(data.settings.niqqud, document.getElementById('root'));
     document.documentElement.classList.toggle('reduce-motion', data.settings.reducedMotion);
   }, [data.settings]);
 

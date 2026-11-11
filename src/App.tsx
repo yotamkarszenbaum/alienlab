@@ -10,6 +10,7 @@ import { WorkshopScreen } from './screens/WorkshopScreen';
 import { MasteryScreen } from './screens/MasteryScreen';
 import { ParentsScreen } from './screens/ParentsScreen';
 import { initSpeech, stopSpeech } from './audio/speech';
+import { installAudioUnlock } from './audio/unlock';
 
 function Shell() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
@@ -28,6 +29,7 @@ function Shell() {
   }, []);
 
   useEffect(() => {
+    installAudioUnlock();
     initSpeech();
     try {
       window.history.replaceState({ alienlab: true }, '');

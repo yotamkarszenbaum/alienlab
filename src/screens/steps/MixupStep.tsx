@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AlienMood } from '../../components/Alien';
 import { ItemArt } from '../../components/ItemArt';
-import { AlienStage, BigButton, HelpButton, HintPanel, SpeakButton } from '../../components/ui';
+import { AlienStage, BigButton, HelpButton, HintPanel, SpeakButton, TaskLine } from '../../components/ui';
 import { IconArrowLeft } from '../../components/Icons';
 import { initialSupport, onHelp, onWrong, type SupportState } from '../../engine/hints';
 import { guessLabelHe, seededShuffle } from '../../engine/alienMind';
@@ -274,6 +274,8 @@ function RoundView({
         </div>
       </div>
 
+      {stage === 'judge' && <TaskLine icon="🤔">קוסמו אמר נכון? לחצו על התשובה</TaskLine>}
+      {stage === 'find' && <TaskLine>לחצו על המילה שקוסמו התבלבל בה</TaskLine>}
       {stage === 'judge' && (
         <div className="grid grid-cols-2 gap-3">
           <button type="button" className={`btn btn-soft !text-xl !min-h-[64px] ${glowJudge && kosmoRight ? 'ring-6 ring-sun anim-glow' : ''}`} onClick={() => judge(true)} data-testid="judge-right">

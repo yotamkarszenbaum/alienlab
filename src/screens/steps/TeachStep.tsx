@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AlienMood } from '../../components/Alien';
 import { ItemArt, PALETTE } from '../../components/ItemArt';
-import { AlienStage, BigButton, HelpButton, HintPanel, OptionCard, SpeakButton, type OptionState } from '../../components/ui';
+import { AlienStage, BigButton, HelpButton, HintPanel, OptionCard, SpeakButton, TaskLine, type OptionState } from '../../components/ui';
 import { IconArrowLeft, IconSparkle, IconThumbDown, IconThumbUp } from '../../components/Icons';
 import type { ConceptKnowledge, Feature, ItemSpec, TeachStepState, WordDef } from '../../engine/types';
 import {
@@ -582,7 +582,7 @@ function TestPhase({ word, k, ts, record, setPhase }: PhaseProps) {
       )}
       {stage === 'chosen' && chosen && (
         <div className="flex flex-col items-center gap-3">
-          <p className="text-2xl font-extrabold">קוסמו צדק?</p>
+          <TaskLine icon="🤔">קוסמו צדק? לחצו על התשובה</TaskLine>
           <div className="flex gap-4 flex-wrap justify-center">
             <button type="button" className="btn btn-teal !text-xl" onClick={() => judge(true)} data-testid="judge-right">
               <IconThumbUp /> כן, צדק!

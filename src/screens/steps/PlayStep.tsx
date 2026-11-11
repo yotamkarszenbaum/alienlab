@@ -3,7 +3,7 @@ import type { KosmoSource, MissionDef, MissionStepDef, SaveData, UnitDef } from 
 import { inLevel } from '../../content/levels';
 import { levelOfGame } from '../../engine/gameProgress';
 import { ItemArt } from '../../components/ItemArt';
-import { AlienStage, BigButton, EnglishWord, OptionCard } from '../../components/ui';
+import { AlienStage, BigButton, EnglishWord, OptionCard, TaskLine } from '../../components/ui';
 import { IconArrowLeft, IconLock } from '../../components/Icons';
 import { MISSIONS_BY_ID, UNITS_BY_ID, unitWordIds } from '../../content/units';
 import { item } from '../../content/items';
@@ -335,6 +335,7 @@ function MissionStepView({ m, step, variant, last, onAlone, onDone }: { m: Missi
             <OptionCard key={o.key} option={o} state={i === pick ? (stage === 'done' ? 'correct' : 'alien') : 'idle'} onClick={() => {}} disabled caption={i === pick ? '👽 קוסמו בחר' : undefined} />
           ))}
         </div>
+        {stage === 'kosmo' && <TaskLine icon="🤔">קוסמו בחר תמונה. הוא צדק? לחצו על התשובה</TaskLine>}
         {stage === 'kosmo' ? (
           <div className="grid grid-cols-2 gap-3">
             <button type="button" className="btn btn-soft !text-xl !min-h-[64px]" onClick={() => judge(true)} data-testid="kosmo-right">

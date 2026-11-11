@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AlienMood } from '../../components/Alien';
-import { AlienStage, BigButton, EnglishWord, HelpButton, HintPanel, OptionCard, SpeakButton, WordOption, type OptionState } from '../../components/ui';
+import { AlienStage, BigButton, EnglishWord, HelpButton, HintPanel, OptionCard, SpeakButton, TaskLine, WordOption, type OptionState } from '../../components/ui';
 import { ItemArt } from '../../components/ItemArt';
 import { IconArrowLeft } from '../../components/Icons';
 import { initialSupport, onHelp, onLessHelp, onWrong, type SupportState } from '../../engine/hints';
@@ -75,6 +75,7 @@ export function ChoiceQuestion({
   ignoreSize = false,
   layout = 'grid',
   afterSuccess,
+  task,
 }: {
   question: QuestionInstance;
   phase: 'learn' | 'review';
@@ -88,6 +89,8 @@ export function ChoiceQuestion({
   layout?: 'grid' | 'scene';
   /** Extra content once answered (e.g. what changed in Kosmo's brain). */
   afterSuccess?: ReactNode;
+  /** The always-visible "what to tap" line; derived from the question when not given (null hides it). */
+  task?: string | null;
 }) {
   const { update, data } = useGame();
   const enStatus = useSpeechStatus('en');
@@ -142,6 +145,23 @@ export function ChoiceQuestion({
   const tip = featureTipHe(q.wordIds);
   const audioOnly = !q.showText && enStatus !== 'unavailable';
   const readAloud = data.settings.readAloudHe && heStatus !== 'unavailable';
+  const mode = q.mode as string;
+  const taskText =
+    task !== undefined
+      ? task
+      : mode === 'read'
+        ? 'לחצו על התשובה הנכונה'
+        : mode === 'picture_to_word'
+          ? 'לחצו על השם של זה באנגלית'
+          : layout === 'scene'
+            ? audioOnly
+              ? 'הקשיבו, ואז מצאו את זה בחדר ולחצו עליו'
+              : 'מצאו את זה בחדר ולחצו עליו'
+            : mode === 'sentence_to_picture'
+              ? 'לחצו על התמונה שמתאימה למשפט'
+              : audioOnly
+                ? 'הקשיבו, ואז לחצו על התמונה הנכונה'
+                : 'לחצו על התמונה שמתאימה למילה';
 
   const visibleOptions = useMemo(() => {
     if (support.level >= 2) return reduceOptions(q.options, eliminated);
@@ -244,12 +264,10 @@ export function ChoiceQuestion({
         ) : q.mode === 'picture_to_word' && q.picture ? (
           <>
             <ItemArt item={q.picture} size="clamp(130px, 30vw, 190px)" />
-            <p className="text-xl font-bold">איך קוראים לזה באנגלית?</p>
           </>
         ) : audioOnly ? (
           <div className="flex items-center gap-4">
             <SpeakButton text={english} size="lg" sayHe={sayItOf(q)} autoPlayKey={q.key} testId="prompt-speak" />
-            <p className="text-xl font-bold">הקשיבו — ואז בחרו את התמונה</p>
           </div>
         ) : (
           <div className="flex items-center gap-4 flex-wrap justify-center">
@@ -257,6 +275,7 @@ export function ChoiceQuestion({
             <SpeakButton text={english} sayHe={sayItOf(q)} autoPlayKey={readAloud ? null : q.key} testId="prompt-speak" />
           </div>
         )}
+        {taskText && !done && <TaskLine icon={audioOnly ? '👂' : '👆'}>{taskText}</TaskLine>}
       </div>
 
       {support.level > 0 && !done && (

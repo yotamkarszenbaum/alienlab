@@ -9,7 +9,8 @@ import { levelOfGame, setLevel } from '../engine/gameProgress';
 import { UNITS } from '../content/units';
 import { LEVEL_HE, levelOf, needsPractice, spellingHe, DAY } from '../engine/learning';
 import { emptyConcept, understandingOf, UNDERSTANDING_HE } from '../engine/alienMind';
-import { useSpeechStatus, type SpeechStatus } from '../audio/speech';
+import { speakMixed, useSpeechStatus, type SpeechStatus } from '../audio/speech';
+import { playSfx } from '../audio/sfx';
 import { setTimeOffset } from '../engine/clock';
 
 const fmt = (t?: number) => (t ? new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -90,16 +91,16 @@ export function ParentsScreen() {
 
   if (!open)
     return (
-      <>
+      <div data-no-niqqud className="contents">
         <TopBar onHome={() => go({ name: 'home' })} homeLabel="חזרה למסך הפתיחה" title="אזור להורים" />
         <Page className="pt-6">
           <Gate onPass={() => setOpen(true)} />
         </Page>
-      </>
+      </div>
     );
 
   return (
-    <>
+    <div data-no-niqqud className="contents">
       <TopBar onHome={() => go({ name: 'home' })} homeLabel="חזרה למסך הפתיחה" title="אזור להורים" />
       <Page>
         <div className="flex flex-col gap-5" data-testid="parents-dashboard">
@@ -246,6 +247,10 @@ export function ParentsScreen() {
               הקראת הוראות בעברית (כשיש קול עברי במכשיר)
             </label>
             <label className="flex items-center gap-3 min-h-[44px]">
+              <input type="checkbox" className="w-6 h-6" data-testid="setting-niqqud" checked={data.settings.niqqud} onChange={(e) => setSettings({ niqqud: e.target.checked })} />
+              ניקוד בטקסט של המשחק (מומלץ לילדים שעוד לומדים לקרוא; אזור ההורים תמיד בלי ניקוד)
+            </label>
+            <label className="flex items-center gap-3 min-h-[44px]">
               <input type="checkbox" className="w-6 h-6" checked={data.settings.reducedMotion} onChange={(e) => setSettings({ reducedMotion: e.target.checked })} />
               הפחתת אנימציות
             </label>
@@ -259,6 +264,22 @@ export function ParentsScreen() {
             </label>
             <p data-testid="audio-status">
               מצב שמע במכשיר הזה — קול באנגלית: <b>{STATUS_HE[en]}</b>, קול בעברית: <b>{STATUS_HE[he]}</b>. כשאין קול, המשחק מציג איך אומרים את המילה באותיות עבריות.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <BigButton
+                variant="soft"
+                testId="sound-check"
+                onClick={() => {
+                  playSfx('correct');
+                  void speakMixed('שלום! אני קוסמו. באנגלית אומרים HELLO.');
+                }}
+              >
+                בדיקת צליל
+              </BigButton>
+              <span className="text-sm text-ink-soft">אמורים לשמוע צליל קצר ואז את קוסמו.</span>
+            </div>
+            <p className="text-sm text-ink-soft leading-relaxed">
+              <b>בטלפון ובטאבלט:</b> הצליל מתחיל רק אחרי נגיעה ראשונה במסך — זו הגבלה של הדפדפן. אם לא שומעים: הגבירו את עוצמת המדיה (לא את הצלצול). באייפון המשחק מתנגן גם כשהמתג השקט מופעל (iOS 17 ואילך). אם קוסמו לא מדבר בעברית, צריך להוריד קול בעברית בהגדרות הטלפון, תחת "המרת טקסט לדיבור" (אנדרואיד) או "תוכן מוקרא" (אייפון).
             </p>
           </section>
 
@@ -345,6 +366,6 @@ export function ParentsScreen() {
           </div>
         </Dialog>
       </Page>
-    </>
+    </div>
   );
 }

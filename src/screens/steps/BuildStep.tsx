@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { AlienMood } from '../../components/Alien';
 import { ItemArt } from '../../components/ItemArt';
-import { AlienStage, BigButton, HelpButton, HintPanel, SpeakButton } from '../../components/ui';
+import { AlienStage, BigButton, HelpButton, HintPanel, SpeakButton, TaskLine } from '../../components/ui';
 import { IconArrowLeft } from '../../components/Icons';
 import { initialSupport, onHelp, onWrong, type SupportState } from '../../engine/hints';
 import { seededShuffle } from '../../engine/alienMind';
@@ -124,6 +124,7 @@ function BuildSentence({ def, taskId, onComplete, continueLabel }: { def: BuildD
             {support.level >= 1 && <SpeakButton text={sentence} size="sm" label="השמעת המשפט באנגלית" />}
           </div>
         </div>
+        {!done && <TaskLine>לחצו על המילים לפי הסדר של המשפט</TaskLine>}
         <div dir="ltr" className={`flex gap-2 justify-center flex-wrap ${shake ? 'anim-shake' : ''}`} data-testid="build-slots">
           {target.map((t, i) => {
             const c = chipById(slots[i]);

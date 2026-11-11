@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { DiscoverVisual as DV, ItemSpec, QuestionDef, SentenceDef } from '../../engine/types';
 import { ItemArt } from '../../components/ItemArt';
-import { AlienStage, BigButton, EnglishWord, SpeakButton } from '../../components/ui';
+import { AlienStage, BigButton, EnglishWord, SpeakButton, TaskLine } from '../../components/ui';
 import { IconArrowLeft, IconRefresh } from '../../components/Icons';
 import { useGame, now } from '../../state/GameContext';
 import { introduceWord } from '../../engine/session';
@@ -106,6 +106,7 @@ export function DiscoverStep({ wordId, onDone }: { wordId: string; onDone: () =>
           </div>
         </div>
       )}
+      <TaskLine icon="👀">הקשיבו, הסתכלו, ואז לחצו על „הבנתי, נמשיך”</TaskLine>
       <div className="flex justify-end">
         <BigButton onClick={onDone} testId="next-btn">
           הבנתי, נמשיך <IconArrowLeft size={24} />
@@ -119,12 +120,12 @@ export function DiscoverStep({ wordId, onDone }: { wordId: string; onDone: () =>
 
 const ASK = (q: QuestionInstance) =>
   q.mode === 'picture_to_word'
-    ? 'מה השם של זה באנגלית? אפשר ללחוץ על הרמקול כדי לשמוע כל מילה.'
+    ? 'מה השם של זה באנגלית? לחצו על המילה הנכונה. על הרמקול אפשר ללחוץ כדי לשמוע כל מילה.'
     : q.mode === 'sentence_to_picture'
-      ? `אני מבקש: ${q.promptEn}. איזו תמונה מראה את זה?`
+      ? `אני מבקש: ${q.promptEn}. איזו תמונה מראה את זה? לחצו עליה!`
       : q.showText
-        ? `תוכלו למצוא את ה-${q.promptEn}?`
-        : 'הקשיבו למילה ומצאו את התמונה הנכונה!';
+        ? `איזו תמונה היא ${q.promptEn}? לחצו עליה!`
+        : 'הקשיבו למילה, ואז לחצו על התמונה הנכונה!';
 
 export function QuestionSequence({
   defs,

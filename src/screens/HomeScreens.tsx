@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Alien, type AlienMood } from '../components/Alien';
 import { ItemArt } from '../components/ItemArt';
-import { AlienStage, BigButton, Dialog, Page, SoundToggles, TopBar } from '../components/ui';
-import { IconArrowLeft, IconBrain, IconCheck, IconLock, IconParent, IconRefresh, IconStar } from '../components/Icons';
+import { AlienStage, BigButton, Dialog, Page, SoundToggles, TaskLine, TopBar } from '../components/ui';
+import { IconArrowLeft, IconBrain, IconBulb, IconCheck, IconLock, IconParent, IconRefresh, IconSpeaker, IconStar } from '../components/Icons';
 import { useGame, now } from '../state/GameContext';
 import { useNav } from '../state/nav';
 import { hasProgress } from '../engine/storage';
@@ -115,11 +115,49 @@ export function HomeScreen() {
 
 // ------------------------------- Intro --------------------------------------
 
-const INTRO: { text: string; mood: AlienMood }[] = [
+const INTRO: { text: string; mood: AlienMood; howTo?: boolean }[] = [
   { text: 'שלום! אני קוסמו, חייזר קטן שהגיע לכדור הארץ.', mood: 'happy' },
   { text: 'אני רוצה ללמוד אנגלית, אבל אני לא יודע אפילו מילה אחת.', mood: 'confused' },
   { text: 'רוצים שנלמד יחד? קודם נגלה מילים חדשות, ואחר כך אתם תלמדו אותי!', mood: 'curious' },
+  { text: 'ככה משחקים: בכל מסך יש שורה שאומרת מה ללחוץ. ואם קשה — יש כפתור עזרה!', mood: 'happy', howTo: true },
 ];
+
+/** The four controls a child meets on every screen, shown once before the game starts. */
+function HowToPlay() {
+  const row = 'flex items-center gap-3 text-start';
+  return (
+    <div className="card p-4 sm:p-5 w-full max-w-xl flex flex-col gap-3 text-lg" data-testid="how-to-play">
+      <div className="flex flex-col items-center gap-1">
+        <TaskLine icon="👆" testId="how-task">לחצו על התמונה שמתאימה למילה</TaskLine>
+        <span className="text-base text-ink-soft">השורה הזאת אומרת מה עושים עכשיו</span>
+      </div>
+      <div className={row}>
+        <span className="icon-btn shrink-0" style={{ width: 52, height: 52 }} aria-hidden>
+          <IconSpeaker size={26} />
+        </span>
+        <span>
+          <b>רמקול</b> — לשמוע את המילה שוב
+        </span>
+      </div>
+      <div className={row}>
+        <span className="btn btn-sun !px-4 !min-h-[48px] !text-lg shrink-0 pointer-events-none" aria-hidden>
+          <IconBulb size={22} /> עזרה
+        </span>
+        <span>
+          <b>עזרה</b> — רמז כשלא בטוחים. מותר ללחוץ כמה שרוצים!
+        </span>
+      </div>
+      <div className={row}>
+        <span className="btn btn-primary !px-4 !min-h-[48px] !text-lg shrink-0 pointer-events-none" aria-hidden>
+          המשך <IconArrowLeft size={20} />
+        </span>
+        <span>
+          <b>המשך</b> — לשלב הבא, אחרי שעניתם
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export function IntroScreen() {
   const { update } = useGame();
@@ -131,7 +169,7 @@ export function IntroScreen() {
       <TopBar onHome={() => go({ name: 'home' })} homeLabel="חזרה למסך הפתיחה" />
       <Page className="flex flex-col items-center gap-6 pt-4" >
         <div data-testid="intro-screen" className="w-full flex flex-col items-center gap-6">
-          <Alien mood={INTRO[i].mood} size="clamp(170px, 42vw, 240px)" />
+          {INTRO[i].howTo ? <HowToPlay /> : <Alien mood={INTRO[i].mood} size="clamp(170px, 42vw, 240px)" />}
           <div className="w-full max-w-xl">
             <AlienStage mood={INTRO[i].mood} text={INTRO[i].text} compact />
           </div>
@@ -186,6 +224,7 @@ export function LabScreen({ message }: { message?: string }) {
   const practice = wordsNeedingPractice(data);
   const allDone = UNITS.every((u) => data.game.completedUnits.includes(u.id));
   const fresh = Object.values(data.game.doneSteps).every((s) => !s.length) && data.attempts.length === 0;
+  const firstVisit = fresh;
   const level = levelOfGame(data.game);
   const returning = data.game.lastPlayedAt && t - data.game.lastPlayedAt > 12 * 60 * 60 * 1000;
 
@@ -198,7 +237,7 @@ export function LabScreen({ message }: { message?: string }) {
     line = returning ? 'ברוכים השבים! שכחתי כמה מילים מאז הפעם הקודמת... תעזרו לי להיזכר?' : 'הממ, שכחתי כמה מילים... תעזרו לי להיזכר?';
     mood = 'thinking';
   } else if (fresh) {
-    line = 'ברוכים הבאים למעבדה שלי! בואו נתחיל בתחנה הראשונה.';
+    line = 'ברוכים הבאים למעבדה שלי! לחצו על התחנה הראשונה כדי להתחיל.';
     mood = 'curious';
   } else if (allDone) {
     line = 'סיימנו את כל התחנות! אפשר לתרגל עוד, או לראות מה יש לי בראש.';
@@ -244,6 +283,7 @@ export function LabScreen({ message }: { message?: string }) {
 
           <div className="grid sm:grid-cols-3 gap-4" data-testid="stations">
             {UNITS.map((u) => {
+              const startHere = firstVisit && unitStatus(data.game, u) === 'available' && u.order === 1;
               const st = unitStatus(data.game, u);
               const idx = stepIndexOf(data.game, u);
               const prev = UNITS.find((p) => p.unlocksUnitId === u.id);
@@ -258,7 +298,8 @@ export function LabScreen({ message }: { message?: string }) {
                   data-testid={`station-${u.id}`}
                   data-status={st}
                   aria-label={`${u.titleHe} — ${st === 'locked' ? 'נעול' : st === 'completed' ? 'הושלם' : 'פתוח'}`}
-                  className={`card text-start p-4 flex flex-col gap-3 transition ${st === 'locked' ? 'opacity-70 grayscale-[.5]' : 'hover:ring-4 hover:ring-primary/30'} cursor-pointer`}
+                  data-start-here={startHere ? 'true' : undefined}
+                  className={`card relative text-start p-4 flex flex-col gap-3 transition ${st === 'locked' ? 'opacity-70 grayscale-[.5]' : 'hover:ring-4 hover:ring-primary/30'} ${startHere ? 'ring-6 ring-sun anim-glow' : ''} cursor-pointer`}
                   style={{ borderColor: st === 'locked' ? undefined : u.accent }}
                   onClick={() => {
                     if (st === 'locked') {
@@ -269,6 +310,11 @@ export function LabScreen({ message }: { message?: string }) {
                     go({ name: 'unit', unitId: u.id });
                   }}
                 >
+                  {startHere && (
+                    <span className="anim-point absolute -top-5 inset-x-0 mx-auto w-fit rounded-full bg-sun border-3 border-ink px-3 py-0.5 text-lg font-extrabold shadow-[0_4px_0_#2b2350]" data-testid="start-here">
+                      👇 מתחילים כאן
+                    </span>
+                  )}
                   <div className="flex items-end justify-center gap-1 h-[84px] rounded-2xl" style={{ background: `${u.accent}1f` }}>
                     {u.icon.map((i, k) => (
                       <ItemArt key={k} item={i} size={70} decorative />

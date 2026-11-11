@@ -163,6 +163,14 @@ button { font-family: inherit; color: inherit; }
 .anim-fade { animation: fadeUp .35s ease-out both; }
 .anim-glow { animation: glow 1.4s ease-in-out 4; }
 .anim-fly { animation: flyUp .6s ease-in forwards; }
+@keyframes nudge { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.05) } }
+@keyframes pointDown { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(8px) } }
+.anim-nudge { animation: nudge .7s ease-in-out .3s 3; }
+.anim-point { animation: pointDown 1s ease-in-out infinite; }
+/* the one instruction a child needs on every screen: what to tap now */
+.task-line { background: #fff; border: 3px solid var(--color-primary, #7c5cff); border-radius: 999px; padding: .35rem 1rem; box-shadow: 0 4px 0 #d9d1fb; }
+/* niqqud needs a little more room above and below the letters */
+html[data-niqqud] body { line-height: 1.6; }
 .dots span { animation: pulseDot 1s infinite; }
 .dots span:nth-child(2) { animation-delay: .2s; }
 .dots span:nth-child(3) { animation-delay: .4s; }
