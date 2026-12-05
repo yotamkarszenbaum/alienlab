@@ -10,6 +10,8 @@ import { WorkshopScreen } from './screens/WorkshopScreen';
 import { MasteryScreen } from './screens/MasteryScreen';
 import { ParentsScreen } from './screens/ParentsScreen';
 import { initSpeech, stopSpeech } from './audio/speech';
+import { CelebrationLayer } from './components/Celebrate';
+import { SceneBackdrop, sceneFor } from './components/Scenes';
 import { installAudioUnlock } from './audio/unlock';
 
 function Shell() {
@@ -88,9 +90,11 @@ function Shell() {
   return (
     <NavCtx.Provider value={nav}>
       <ErrorBoundary resetKey={key} onReset={() => setScreen({ name: 'lab' })}>
-        <div className="min-h-dvh" data-screen={screen.name}>
+        {screen.name !== 'parents' && <SceneBackdrop scene={sceneFor('unitId' in screen ? screen.unitId : undefined)} />}
+        <div key={key} className="app-layer screen-in min-h-dvh" data-screen={screen.name}>
           {body}
         </div>
+        <CelebrationLayer />
       </ErrorBoundary>
     </NavCtx.Provider>
   );

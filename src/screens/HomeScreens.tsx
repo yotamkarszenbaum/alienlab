@@ -299,8 +299,8 @@ export function LabScreen({ message }: { message?: string }) {
                   data-status={st}
                   aria-label={`${u.titleHe} — ${st === 'locked' ? 'נעול' : st === 'completed' ? 'הושלם' : 'פתוח'}`}
                   data-start-here={startHere ? 'true' : undefined}
-                  className={`card relative text-start p-4 flex flex-col gap-3 transition ${st === 'locked' ? 'opacity-70 grayscale-[.5]' : 'hover:ring-4 hover:ring-primary/30'} ${startHere ? 'ring-6 ring-sun anim-glow' : ''} cursor-pointer`}
-                  style={{ borderColor: st === 'locked' ? undefined : u.accent }}
+                  className={`card anim-fade relative text-start p-4 flex flex-col gap-3 transition ${st === 'locked' ? 'opacity-70 grayscale-[.5]' : 'hover:ring-4 hover:ring-primary/30 hover:-translate-y-1'} ${startHere ? 'ring-6 ring-sun anim-glow' : ''} cursor-pointer`}
+                  style={{ borderColor: st === 'locked' ? undefined : u.accent, animationDelay: `${(u.order - 1) * 90}ms` }}
                   onClick={() => {
                     if (st === 'locked') {
                       playSfx('tryAgain');

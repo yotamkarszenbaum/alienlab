@@ -153,11 +153,84 @@ button { font-family: inherit; color: inherit; }
 
 .alien { overflow: visible; }
 .alien .alien-body { transform-origin: 50% 90%; animation: bob 3.2s ease-in-out infinite; }
-.alien--success .alien-body { animation: hop .9s ease-out 1, bob 3.2s ease-in-out .9s infinite; }
+.alien--success .alien-body { animation: dance 1.7s ease-in-out 1, bob 3.2s ease-in-out 1.7s infinite; }
 .alien--discovery .alien-body { animation: hop .8s ease-out 1, bob 3.2s ease-in-out .8s infinite; }
 .alien--thinking .alien-body, .alien--curious .alien-body { animation: tilt 2.4s ease-in-out infinite; }
 .alien--confused .alien-body { animation: wobble .7s ease-in-out 2; }
 .alien-overlay { animation: popIn .4s ease-out both; }
+/* ---- Kosmo, alive ---- */
+@keyframes dance {
+  0% { transform: translateY(0) rotate(0) } 14% { transform: translateY(-20px) rotate(-9deg) } 28% { transform: translateY(0) rotate(0) }
+  42% { transform: translateY(-20px) rotate(9deg) } 56% { transform: translateY(0) rotate(0) } 74% { transform: translateY(-30px) scale(1.06) rotate(0) }
+  88% { transform: translateY(0) scale(.97, 1.03) } 100% { transform: translateY(0) }
+}
+@keyframes blink { 0%, 91%, 100% { transform: scaleY(0) } 94.5% { transform: scaleY(1) } }
+@keyframes antL { 0%, 100% { transform: rotate(-5deg) } 50% { transform: rotate(6deg) } }
+@keyframes antR { 0%, 100% { transform: rotate(5deg) } 50% { transform: rotate(-6deg) } }
+@keyframes waveL { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(-16deg) } }
+@keyframes waveR { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(16deg) } }
+@keyframes talk { from { transform: scale(1, .35) } to { transform: scale(1, 1) } }
+@keyframes shadowBob { 0%, 100% { transform: scaleX(1) } 50% { transform: scaleX(.9) } }
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.25) rotate(18deg) } }
+@keyframes glowPulse { 0%, 100% { opacity: .2 } 50% { opacity: .55 } }
+@keyframes thinkFloat { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.alien .alien-lid { transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0); animation: blink 4.6s ease-in-out infinite; }
+.alien .alien-ant-l { transform-box: view-box; transform-origin: 80px 52px; animation: antL 2.9s ease-in-out infinite; }
+.alien .alien-ant-r { transform-box: view-box; transform-origin: 120px 52px; animation: antR 3.3s ease-in-out infinite; }
+.alien .alien-glow { animation: glowPulse 1.2s ease-in-out infinite; }
+.alien .alien-look { transform: translate(var(--lx, 0px), var(--ly, 0px)); transition: transform .25s ease-out; }
+.alien .alien-shadow { transform-box: fill-box; transform-origin: 50% 50%; animation: shadowBob 3.2s ease-in-out infinite; }
+.alien--happy .alien-arm-l, .alien--success .alien-arm-l { transform-box: view-box; transform-origin: 40px 124px; animation: waveL .45s ease-in-out 6; }
+.alien--happy .alien-arm-r, .alien--success .alien-arm-r { transform-box: view-box; transform-origin: 160px 124px; animation: waveR .45s ease-in-out 6; }
+.alien--talking .alien-talk { transform-box: fill-box; transform-origin: 50% 30%; animation: talk .2s ease-in-out infinite alternate; }
+.alien .alien-twinkle { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkle 1.1s ease-in-out infinite; }
+.alien .alien-twinkle--late { animation-delay: .5s; }
+.alien .alien-think { animation: popIn .4s ease-out both, thinkFloat 1.6s ease-in-out .4s infinite; }
+
+/* ---- screen change ---- */
+@keyframes screenIn { from { opacity: 0; transform: translateY(14px) scale(.99) } to { opacity: 1; transform: none } }
+.screen-in { animation: screenIn .38s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* ---- celebrations (pieces are positioned by CelebrationLayer) ---- */
+@keyframes confettiBurst {
+  0% { transform: translate(-50%, -50%) rotate(0) scale(.4); opacity: 1 }
+  75% { opacity: 1 }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); opacity: 0 }
+}
+@keyframes confettiFall {
+  0% { transform: translate(0, -10vh) rotate(0); opacity: 1 }
+  25% { transform: translate(calc(var(--dx) * .35), 20vh) rotate(calc(var(--rot) * .3)) }
+  55% { transform: translate(calc(var(--dx) * -.2), 55vh) rotate(calc(var(--rot) * .6)) }
+  100% { transform: translate(var(--dx), 108vh) rotate(var(--rot)); opacity: .9 }
+}
+@keyframes starBurst { 0% { transform: translate(-50%, -50%) scale(.2) rotate(-30deg); opacity: 0 } 25% { opacity: 1 } 60% { transform: translate(-50%, -50%) scale(1.25) rotate(8deg); opacity: 1 } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0 } }
+.confetti { position: absolute; display: block; width: var(--w, 10px); height: var(--h, 14px); border-radius: var(--br, 2px); will-change: transform; }
+.confetti--burst { animation: confettiBurst var(--t, .9s) cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) both; }
+.confetti--fall { animation: confettiFall var(--t, 2.6s) cubic-bezier(.35, .1, .65, 1) var(--delay, 0s) both; }
+.confetti-star { position: absolute; font-size: var(--fs, 30px); line-height: 1; animation: confettiBurst var(--t, 1s) cubic-bezier(.15, .7, .3, 1) var(--delay, 0s) both; }
+.cheer-star { position: absolute; left: 50%; top: 42%; font-size: clamp(90px, 22vw, 160px); line-height: 1; filter: drop-shadow(0 6px 0 rgba(43, 35, 80, .25)); animation: starBurst 1.3s ease-out both; }
+
+/* ---- scene backdrops ---- */
+@keyframes drift { from { transform: translateX(-30vw) } to { transform: translateX(130vw) } }
+@keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-12px) rotate(3deg) } }
+@keyframes twinkleDot { 0%, 100% { opacity: .25; transform: scale(.7) } 50% { opacity: 1; transform: scale(1.1) } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes bubbleUp { 0% { transform: translateY(0) scale(.6); opacity: 0 } 20% { opacity: .9 } 100% { transform: translateY(-90px) scale(1); opacity: 0 } }
+@keyframes sway { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) } }
+@keyframes rainDrop { from { transform: translateY(-20px); opacity: 0 } 15% { opacity: .8 } to { transform: translateY(120px); opacity: 0 } }
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene .drift { position: absolute; left: 0; animation: drift var(--t, 70s) linear var(--delay, 0s) infinite; }
+.scene .floaty { animation: floaty var(--t, 6s) ease-in-out var(--delay, 0s) infinite; }
+.scene .twinkle-dot { animation: twinkleDot var(--t, 2.4s) ease-in-out var(--delay, 0s) infinite; transform-box: fill-box; transform-origin: center; }
+.scene .spin { animation: spin var(--t, 40s) linear infinite; transform-box: fill-box; transform-origin: center; }
+.scene .bubble { animation: bubbleUp var(--t, 3s) ease-in var(--delay, 0s) infinite; transform-box: fill-box; transform-origin: center; }
+.scene .sway { animation: sway var(--t, 5s) ease-in-out var(--delay, 0s) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene .rain { animation: rainDrop var(--t, 1.4s) linear var(--delay, 0s) infinite; }
+.scene-ground { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: clamp(120px, 24vh, 240px); }
+.app-layer { position: relative; z-index: 1; }
+
+/* items: a small wiggle when a finger hovers the picture */
+@media (hover: hover) { .item-art:hover .item-wiggle { animation: wobble .6s ease-in-out 1; transform-box: fill-box; transform-origin: 50% 100%; } }
 .anim-shake { animation: shake .45s ease-in-out 1; }
 .anim-pop { animation: popIn .35s ease-out both; }
 .anim-fade { animation: fadeUp .35s ease-out both; }

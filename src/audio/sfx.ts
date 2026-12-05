@@ -84,7 +84,17 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   o.stop(t + dur + 0.05);
 }
 
+// Visual effects (confetti) follow the same moments as the sounds, even when sound is off.
+const sfxListeners = new Set<(name: Sfx) => void>();
+export function onSfx(fn: (name: Sfx) => void): () => void {
+  sfxListeners.add(fn);
+  return () => {
+    sfxListeners.delete(fn);
+  };
+}
+
 export function playSfx(name: Sfx) {
+  sfxListeners.forEach((l) => l(name));
   if (!sfxOn) return;
   switch (name) {
     case 'tap':

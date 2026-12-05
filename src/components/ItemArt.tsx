@@ -357,13 +357,16 @@ export function ItemArt({
       viewBox="0 0 120 120"
       width={size}
       height={size}
-      className={className}
+      className={`item-art ${className}`}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : label}
       aria-hidden={decorative ? true : undefined}
     >
-      <g transform={`translate(60 114) scale(${s}) translate(-60 -114)`}>
-        <ItemShape item={item} />
+      {!composite && <ellipse cx="60" cy="114.5" rx={40 * s} ry={4.5 * s + 1} fill="#2b2350" opacity="0.13" />}
+      <g className="item-wiggle">
+        <g transform={`translate(60 114) scale(${s}) translate(-60 -114)`}>
+          <ItemShape item={item} />
+        </g>
       </g>
     </svg>
   );

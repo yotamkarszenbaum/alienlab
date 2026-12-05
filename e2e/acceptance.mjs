@@ -306,6 +306,12 @@ const enWord = (await page.locator('[data-testid=discover-step] bdi.en').allInne
 const heMeaning = await h.text('[data-testid=hebrew-meaning]');
 record(3, 'הצגת מילה חדשה', 'שלב הגילוי של APPLE', 'צפייה במסך', 'תמונה, מילה באנגלית ותרגום', `תמונה: ${img}, מילה: ${enWord.includes('APPLE')}, תרגום: "${heMeaning}"`, img && enWord.includes('APPLE') && heMeaning === 'תפוח');
 await page.screenshot({ path: SHOTS + 'd04-discover.png', fullPage: true });
+const look = await page.evaluate(() => ({
+  scene: document.querySelector('[data-scene]')?.getAttribute('data-scene'),
+  lids: document.querySelectorAll('.alien .alien-lid').length,
+  antennae: document.querySelectorAll('.alien .alien-ant-l, .alien .alien-ant-r').length,
+  shadow: document.querySelectorAll('svg.item-art ellipse').length > 0,
+}));
 
 // ---- Test 4 (part A): audio button on a device with no voices -> clear fallback
 await h.click('[data-testid=word-speak]', 3200);
@@ -362,8 +368,11 @@ const lvl3 = await page.getAttribute('[data-testid=hint-panel]', 'data-level');
 const line3 = await h.text('[data-testid=alien-line]');
 const glow = await h.exists('[data-testid=options] .is-highlight');
 await page.screenshot({ path: SHOTS + 'd07-demo.png', fullPage: true });
+await h.click('[data-testid=options] button[data-correct=true]', 250);
+const confetti = await page.locator('[data-testid=celebration] .confetti').count();
+note('גרפיקה ואנימציות', `רקע התחנה: ${look.scene}; עפעפיים למצמוץ: ${look.lids}; אנטנות שזזות: ${look.antennae}; צל לפריט: ${look.shadow}; חלקי קונפטי בתשובה נכונה: ${confetti}`, look.scene === 'earth' && look.lids >= 2 && look.antennae === 2 && look.shadow && confetti > 5);
 record(8, 'רמז מדורג', 'אחרי טעות ב-CAT', 'המשך התקשות: לחיצות נוספות על עזרה', 'כל פעם תמיכה אחרת ומוגברת', `רמות: ${lvl1}→${lvl2}→${lvl3}; הודעות שונות: ${new Set([line1, line2, line3]).size === 3}; הדגמה (תשובה זוהרת) ברמה 3: ${glow}`, lvl1 === '1' && lvl2 === '2' && lvl3 === '3' && new Set([line1, line2, line3]).size === 3 && glow);
-await h.click('[data-testid=options] button[data-correct=true]');
+await sleep(500);
 const qKey1 = await page.getAttribute('[data-testid=choice-question]', 'data-question');
 await h.click('[data-testid=next-btn]');
 const qKey2 = await page.getAttribute('[data-testid=choice-question]', 'data-question');

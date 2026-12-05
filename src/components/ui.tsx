@@ -3,7 +3,7 @@ import type React from 'react';
 import { Alien, type AlienMood } from './Alien';
 import { ItemArt } from './ItemArt';
 import { IconBulb, IconCheck, IconHome, IconMusic, IconBell, IconSpeaker, IconMute, IconX } from './Icons';
-import { speak, speakMixed, useSpeechStatus, type Lang } from '../audio/speech';
+import { speak, speakMixed, useSpeaking, useSpeechStatus, type Lang } from '../audio/speech';
 import { playSfx } from '../audio/sfx';
 import { useGame } from '../state/GameContext';
 import type { ChoiceOption } from '../engine/tasks';
@@ -201,6 +201,7 @@ export function AlienStage({
 }) {
   const { data } = useGame();
   const heStatus = useSpeechStatus('he');
+  const speaking = useSpeaking();
   useEffect(() => {
     if (!autoRead || !text || !data.settings.readAloudHe || heStatus === 'unavailable') return;
     const t = setTimeout(() => void speakMixed(text), 250);
@@ -210,7 +211,7 @@ export function AlienStage({
   return (
     <div className={`flex items-center gap-3 ${compact ? '' : 'sm:gap-5'}`}>
       <div className="shrink-0">
-        <Alien mood={mood} size={compact ? 84 : 'clamp(92px, 20vw, 150px)'} />
+        <Alien mood={mood} talking={speaking} size={compact ? 84 : 'clamp(92px, 20vw, 150px)'} />
       </div>
       <SpeechBubble text={text} testId={testId}>
         {children}

@@ -139,6 +139,26 @@ export function useSpeechStatus(lang: Lang): SpeechStatus {
 
 let speakToken = 0;
 
+// Is a line being read aloud right now? (Kosmo moves his mouth.)
+let speakingNow = false;
+const speakingListeners = new Set<() => void>();
+function setSpeaking(v: boolean) {
+  if (speakingNow === v) return;
+  speakingNow = v;
+  speakingListeners.forEach((l) => l());
+}
+export function useSpeaking(): boolean {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const l = () => force((x) => x + 1);
+    speakingListeners.add(l);
+    return () => {
+      speakingListeners.delete(l);
+    };
+  }, []);
+  return speakingNow;
+}
+
 function speakOne(text: string, lang: Lang, rate: number, token: number): Promise<boolean> {
   const s = synth();
   if (!s) return Promise.resolve(false);
@@ -152,6 +172,7 @@ function speakOne(text: string, lang: Lang, rate: number, token: number): Promis
     const finish = (ok: boolean) => {
       if (done) return;
       done = true;
+      setSpeaking(false);
       resolve(ok);
     };
     try {
@@ -164,6 +185,7 @@ function speakOne(text: string, lang: Lang, rate: number, token: number): Promis
       u.onstart = () => {
         started = true;
         setStatus(lang, 'ok');
+        if (u.volume !== 0) setSpeaking(true);
       };
       u.onend = () => {
         if (!started) {
@@ -292,6 +314,7 @@ export async function speakMixed(rawText: string): Promise<boolean> {
 
 export function stopSpeech() {
   speakToken++;
+  setSpeaking(false);
   try {
     synth()?.cancel();
   } catch {
