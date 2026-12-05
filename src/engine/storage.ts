@@ -155,9 +155,21 @@ function normGame(x: unknown): GameProgress {
     inventory: strArr(x.inventory),
     activities: num(x.activities),
     workshopParts: strArr(x.workshopParts),
+    stickersSeen: strArr(x.stickersSeen),
+    minigames: normMinigames(x.minigames),
     startedAt: optNum(x.startedAt),
     lastPlayedAt: optNum(x.lastPlayedAt),
   };
+}
+
+function normMinigames(x: unknown): GameProgress['minigames'] {
+  if (!isObj(x)) return {};
+  const out: GameProgress['minigames'] = {};
+  for (const k of ['memory', 'catch'] as const) {
+    const v = x[k];
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.max(1, Math.min(3, Math.round(v)));
+  }
+  return out;
 }
 
 function normSettings(x: unknown): Settings {

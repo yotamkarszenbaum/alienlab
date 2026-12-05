@@ -1349,9 +1349,10 @@ async function playNewStations(level, ids) {
         seen.push(`error: ${e.message.slice(0, 80)}`);
       });
     const done = await hh.exists('[data-testid=summary-step]');
+    const shipPart = done && (await hh.exists('[data-testid=ship-part-new]')) ? await p.getAttribute('[data-testid=ship-part-new]', 'data-part') : null;
     await p.screenshot({ path: SHOTS + `d42-${id}-L${level}-summary.png`, fullPage: true });
     const sv = await hh.save();
-    out[id] = { ok: ok && done, scene, types: [...new Set(seen.filter((x) => !x.endsWith('-shot')))].join(','), completed: sv.game.completedUnits.includes(id), mission: sv.game.completedMissions?.length ?? 0 };
+    out[id] = { ok: ok && done, scene, types: [...new Set(seen.filter((x) => !x.endsWith('-shot')))].join(','), completed: sv.game.completedUnits.includes(id), mission: sv.game.completedMissions?.length ?? 0, shipPart };
     if (!done) {
       const last = await p.locator('[data-step-type]').first().getAttribute('data-step-type').catch(() => '?');
       out[id].types += ` (נעצר בשלב: ${last})`;
@@ -1371,6 +1372,110 @@ for (const [id, r] of Object.entries(newL1))
 const newL3 = await playNewStations(3, ['animals', 'food', 'clothes', 'school']);
 for (const [id, r] of Object.entries(newL3))
   note(`תחנה חדשה "${id}" ברמה 3 מההתחלה עד הסוף`, `סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && ['mixup', 'spell', 'fill', 'teach', 'play'].every((t) => r.types.includes(t)));
+
+// =========================================================================
+// Version 2.1: Kosmo's spaceship, the sticker album and the mini-games
+// =========================================================================
+{
+  const shipParts = Object.entries(newL1).map(([id, r]) => `${id}→${r.shipPart}`).join(', ');
+  const expectParts = { animals: 'fins', food: 'engine', clothes: 'antenna', school: 'lights' };
+  note('חלק חדש לחללית בסיום כל תחנה', shipParts, Object.entries(expectParts).every(([id, part]) => newL1[id]?.shipPart === part));
+
+  const c = await browser.newContext({ viewport: { width: 1100, height: 860 }, locale: 'he-IL' });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => pageErrors.push(e.message));
+  const hh = helpers(p);
+  await p.goto(BASE_URL);
+  await p.evaluate(() => {
+    const now = Date.now();
+    const wp = (x) => ({ introduced: true, introducedAt: now, attempts: 1, independentCorrect: 0, hintedCorrect: 0, wrong: 0, notHelpful: 0, contextIndependent: 0, delayedReviews: [], recent: [], ...x });
+    const learning = {
+      apple: wp({ independentCorrect: 1 }),
+      dog: wp({ independentCorrect: 2, recallIndependent: 1, contextUse: 1, delayedReviews: [{ at: now, result: 'independent' }] }),
+      cat: wp({ hintedCorrect: 1 }),
+      ball: wp({}), car: wp({}), cup: wp({}), fish: wp({}), banana: wp({}),
+    };
+    const all = ['earth', 'colors', 'lab', 'animals', 'food', 'clothes', 'school'];
+    localStorage.clear();
+    localStorage.setItem('alienlab:save', JSON.stringify({ version: 2, createdAt: now, learning, game: { introSeen: true, level: 1, completedUnits: all, unlockedUnits: all, workshopParts: ['a', 'b', 'c'] } }));
+  });
+  await p.reload();
+  await hh.click('[data-testid=continue-btn]');
+  const row = await hh.exists('[data-testid=rewards-row]');
+  const labParts = await p.getAttribute('[data-testid=ship-btn]', 'data-parts');
+  const albumNew = (await hh.exists('[data-testid=album-new]')) ? await p.getAttribute('[data-testid=album-new]', 'data-count') : '0';
+  await p.locator('[data-testid=rewards-row]').scrollIntoViewIfNeeded();
+  await p.screenshot({ path: SHOTS + 'd50-lab-rewards.png', fullPage: true });
+
+  // the spaceship
+  await hh.click('[data-testid=ship-btn]');
+  const shipCount = await p.getAttribute('[data-testid=ship-screen]', 'data-parts');
+  const got = await p.locator('[data-testid^=ship-part-][data-got=true]').count();
+  const stars = await p.locator('[data-testid=ship-star]').count();
+  const canLaunch = await hh.exists('[data-testid=launch-btn]');
+  await p.screenshot({ path: SHOTS + 'd51-spaceship.png', fullPage: true });
+  if (canLaunch) await hh.click('[data-testid=launch-btn]', 1200);
+  const flying = await p.locator('.spaceship--flying').count();
+  note('החללית של קוסמו', `במעבדה: ${labParts}/7; במסך: ${shipCount} חלקים, ${got} מסומנים; כוכבים מהסדנה: ${stars}; שיגור: ${canLaunch && flying > 0}`, row && labParts === '7' && shipCount === '7' && got === 7 && stars === 3 && canLaunch && flying > 0);
+  await sleep(3500);
+  await hh.click('[data-testid=home-btn]');
+
+  // the sticker album
+  await hh.click('[data-testid=album-btn]');
+  const st = async (w) => p.getAttribute(`[data-testid=sticker-${w}]`, 'data-state');
+  const states = { apple: await st('apple'), dog: await st('dog'), cat: await st('cat'), ball: await st('ball') };
+  const fresh = await p.locator('.sticker--new').count();
+  const earned = await p.getAttribute('[data-testid=album-screen]', 'data-earned');
+  await p.screenshot({ path: SHOTS + 'd52-sticker-album.png', fullPage: true });
+  await hh.click('[data-testid=home-btn]');
+  const albumNewAfter = await hh.exists('[data-testid=album-new]');
+  note(
+    'אלבום המדבקות',
+    `מדבקות חדשות במעבדה: ${albumNew}; במסך: ${earned} מדבקות, ${fresh} חדשות; APPLE=${states.apple}, DOG=${states.dog}, CAT=${states.cat}, BALL=${states.ball}; התג "חדשות" אחרי הצפייה: ${albumNewAfter ? 'נשאר' : 'ירד'}`,
+    albumNew === '2' && earned === '2' && fresh === 2 && states.apple === 'earned' && states.dog === 'gold' && states.cat === 'almost' && states.ball === 'locked' && !albumNewAfter,
+  );
+
+  // memory game
+  await hh.click('[data-testid=games-btn]');
+  const gamesOpen = await p.getAttribute('[data-testid=games-screen]', 'data-open');
+  await hh.click('[data-testid=game-memory]');
+  const words = [...new Set(await p.locator('[data-testid=mem-card]').evaluateAll((cs) => cs.map((c) => c.dataset.word)))];
+  await hh.click(`[data-testid=mem-card][data-word=${words[0]}][data-face=pic]`, 300);
+  await p.screenshot({ path: SHOTS + 'd53-memory-game.png', fullPage: true });
+  await hh.click(`[data-testid=mem-card][data-word=${words[0]}][data-face=word]`, 300);
+  for (const w of words.slice(1)) {
+    await hh.click(`[data-testid=mem-card][data-word=${w}][data-face=pic]`, 300);
+    await hh.click(`[data-testid=mem-card][data-word=${w}][data-face=word]`, 300);
+  }
+  await p.waitForSelector('[data-testid=game-done]', { timeout: 5000 }).catch(() => {});
+  const memDone = await hh.exists('[data-testid=game-done]');
+  const memStars = memDone ? await p.getAttribute('[data-testid=game-stars]', 'data-stars') : '0';
+  const pairs = await p.getAttribute('[data-testid=memory-game]', 'data-pairs');
+  note('משחק זיכרון', `משחקונים פתוחים: ${gamesOpen}; זוגות: ${pairs}; כוכבים: ${memStars}`, gamesOpen === 'true' && Number(pairs) >= 4 && memDone && memStars === '3');
+  await hh.click('[data-testid=games-back]');
+
+  // catch the word: the bubbles keep moving, so they are tapped through the DOM
+  await hh.click('[data-testid=game-catch]');
+  let rounds = 0;
+  let wrongFirst = false;
+  for (let i = 0; i < 8 && !(await hh.exists('[data-testid=game-done]')); i++) {
+    const r0 = await p.getAttribute('[data-testid=catch-game]', 'data-round');
+    if (i === 1) {
+      await p.locator('[data-testid=catch-bubble][data-correct=false]').first().evaluate((b) => b.click());
+      await sleep(300);
+      wrongFirst = (await p.locator('.catch-bubble.is-wrong').count()) === 1;
+      await p.screenshot({ path: SHOTS + 'd54-catch-the-word.png', fullPage: true });
+    }
+    await p.locator('[data-testid=catch-bubble][data-correct=true]').first().evaluate((b) => b.click());
+    await p.waitForFunction((r) => document.querySelector('[data-testid=catch-game]')?.getAttribute('data-round') !== r, r0, { timeout: 4000 });
+    rounds++;
+  }
+  const score = await p.getAttribute('[data-testid=catch-game]', 'data-score');
+  const catchStars = (await hh.exists('[data-testid=game-stars]')) ? await p.getAttribute('[data-testid=game-stars]', 'data-stars') : '0';
+  const sv = await hh.save();
+  note('תפסו את המילה', `סיבובים: ${rounds}; בועה לא נכונה מסומנת: ${wrongFirst}; נקודות: ${score}; כוכבים: ${catchStars}; שיאים שנשמרו: ${JSON.stringify(sv.game.minigames)}`, rounds === 6 && wrongFirst && score === '5' && catchStars === '3' && sv.game.minigames.memory === 3 && sv.game.minigames.catch === 3);
+  await c.close();
+}
 
 note('שגיאות JavaScript בזמן הריצה', pageErrors.length ? pageErrors.join(' | ') : 'אין', pageErrors.length === 0);
 

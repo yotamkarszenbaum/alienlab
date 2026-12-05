@@ -413,6 +413,10 @@ export interface GameProgress {
   activities: number;
   /** Kosmo's workshop: instructions Kosmo carried out by himself (each = a spaceship part). */
   workshopParts: string[];
+  /** Sticker album: words whose sticker the child has already seen (for the "new" badge). */
+  stickersSeen: string[];
+  /** Mini-games: best result per game (stars 1–3). */
+  minigames: { memory?: number; catch?: number };
   startedAt?: number;
   lastPlayedAt?: number;
 }

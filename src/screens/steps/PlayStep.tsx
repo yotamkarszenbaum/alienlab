@@ -23,6 +23,9 @@ import { getWord, WORDS_BY_ID } from '../../content/words';
 import { useGame, now } from '../../state/GameContext';
 import { playSfx } from '../../audio/sfx';
 import { ChoiceQuestion } from './ChoiceQuestion';
+import { SpaceShip } from '../../components/SpaceShip';
+import { partForUnit, shipParts } from '../../engine/rewards';
+import { useNav } from '../../state/nav';
 
 const SCENE_TITLE: Record<MissionDef['scene'], string> = {
   supply: 'ארגז האספקה של החללית',
@@ -412,6 +415,9 @@ export function SummaryStep({ unit, onFinish, onNextUnit }: { unit: UnitDef; onF
   const next = unit.unlocksUnitId ? UNITS_BY_ID[unit.unlocksUnitId] : null;
   const nextOpen = next && data.game.unlockedUnits.includes(next.id);
   const lastUnit = !unit.unlocksUnitId;
+  const { go } = useNav();
+  const part = partForUnit(unit.id);
+  const partsNow = new Set([...shipParts(data), ...(part ? [part.part] : [])]);
 
   return (
     <div className="flex flex-col gap-4" data-testid="summary-step">
@@ -475,6 +481,18 @@ export function SummaryStep({ unit, onFinish, onNextUnit }: { unit: UnitDef; onF
           )}
         </section>
       </div>
+      {part && (
+        <div className="card p-3 flex items-center gap-4 flex-wrap anim-pop bg-[#f2fff9] border-teal" data-testid="ship-part-new" data-part={part.part}>
+          <SpaceShip parts={partsNow} size={110} />
+          <div className="flex-1 min-w-[180px]">
+            <p className="text-xl font-extrabold">🚀 חלק חדש לחללית של קוסמו: {part.labelHe}!</p>
+            <p className="text-base">יש כבר {partsNow.size} חלקים מתוך 7.</p>
+          </div>
+          <BigButton variant="soft" onClick={() => go({ name: 'ship' })} testId="see-ship-btn">
+            לראות את החללית
+          </BigButton>
+        </div>
+      )}
       {next && nextOpen && (
         <div className="card p-4 flex items-center gap-3 anim-pop bg-[#fffbe8]" data-testid="unlocked-next">
           <span className="text-3xl">🔓</span>

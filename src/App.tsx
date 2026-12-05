@@ -9,6 +9,8 @@ import { BrainScreen } from './screens/BrainScreen';
 import { WorkshopScreen } from './screens/WorkshopScreen';
 import { MasteryScreen } from './screens/MasteryScreen';
 import { ParentsScreen } from './screens/ParentsScreen';
+import { AlbumScreen, ShipScreen } from './screens/RewardScreens';
+import { GamesScreen } from './screens/GamesScreen';
 import { initSpeech, stopSpeech } from './audio/speech';
 import { CelebrationLayer } from './components/Celebrate';
 import { SceneBackdrop, sceneFor } from './components/Scenes';
@@ -51,7 +53,7 @@ function Shell() {
   }, []);
 
   const nav = useMemo(() => ({ screen, go }), [screen, go]);
-  const key = screen.name + ('unitId' in screen ? screen.unitId ?? '' : '') + ('mode' in screen ? screen.mode : '');
+  const key = screen.name + ('unitId' in screen ? screen.unitId ?? '' : '') + ('mode' in screen ? screen.mode : '') + ('game' in screen ? screen.game ?? '' : '');
 
   let body;
   switch (screen.name) {
@@ -81,6 +83,15 @@ function Shell() {
       break;
     case 'mastery':
       body = <MasteryScreen />;
+      break;
+    case 'ship':
+      body = <ShipScreen />;
+      break;
+    case 'album':
+      body = <AlbumScreen />;
+      break;
+    case 'games':
+      body = <GamesScreen key={screen.game ?? 'menu'} game={screen.game} />;
       break;
     case 'parents':
       body = <ParentsScreen />;

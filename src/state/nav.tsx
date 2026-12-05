@@ -10,6 +10,9 @@ export type Screen =
   | { name: 'brain' }
   | { name: 'workshop' }
   | { name: 'mastery' }
+  | { name: 'ship' }
+  | { name: 'album' }
+  | { name: 'games'; game?: 'memory' | 'catch' }
   | { name: 'parents' };
 
 export interface Nav {
@@ -35,6 +38,8 @@ export function parentOf(s: Screen): Screen | null {
     case 'lab':
     case 'parents':
       return { name: 'home' };
+    case 'games':
+      return s.game ? { name: 'games' } : { name: 'lab' };
     default:
       return { name: 'lab' };
   }

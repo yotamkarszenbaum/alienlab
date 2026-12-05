@@ -24,6 +24,8 @@ export function emptyGame(): GameProgress {
     inventory: [],
     activities: 0,
     workshopParts: [],
+    stickersSeen: [],
+    minigames: {},
   };
 }
 

@@ -13,6 +13,8 @@ import type { Level } from '../engine/types';
 import { dueWords, wordsNeedingPractice } from '../engine/session';
 import { kosmoDictionary } from '../engine/kosmo';
 import { workshopOpen, WORKSHOP_GOAL, WORKSHOP_MIN_WORDS } from '../engine/workshop';
+import { newStickers, shipParts, stickerCounts } from '../engine/rewards';
+import { gameWords, GAMES_MIN_WORDS } from './GamesScreen';
 import { WORDS } from '../content/words';
 import { item } from '../content/items';
 import { playSfx } from '../audio/sfx';
@@ -376,6 +378,37 @@ export function LabScreen({ message }: { message?: string }) {
               ))}
             </div>
           )}
+
+          <div className="grid grid-cols-3 gap-3" data-testid="rewards-row">
+            <button type="button" className="card reward-tile" onClick={() => go({ name: 'ship' })} data-testid="ship-btn" data-parts={shipParts(data).size}>
+              <span className="reward-icon" aria-hidden>
+                🚀
+              </span>
+              <span className="font-extrabold">החללית של קוסמו</span>
+              <span className="text-sm font-bold text-ink-soft">{shipParts(data).size}/7 חלקים</span>
+            </button>
+            <button type="button" className="card reward-tile" onClick={() => go({ name: 'album' })} data-testid="album-btn">
+              {newStickers(data).length > 0 && (
+                <span className="reward-badge" data-testid="album-new" data-count={newStickers(data).length}>
+                  {newStickers(data).length} חדשות!
+                </span>
+              )}
+              <span className="reward-icon" aria-hidden>
+                📒
+              </span>
+              <span className="font-extrabold">אלבום המדבקות</span>
+              <span className="text-sm font-bold text-ink-soft">
+                {stickerCounts(data).earned}/{stickerCounts(data).total} מדבקות
+              </span>
+            </button>
+            <button type="button" className="card reward-tile" onClick={() => go({ name: 'games' })} data-testid="games-btn" data-open={gameWords(data).length >= GAMES_MIN_WORDS ? 'true' : 'false'}>
+              <span className="reward-icon" aria-hidden>
+                🎮
+              </span>
+              <span className="font-extrabold">משחקונים</span>
+              <span className="text-sm font-bold text-ink-soft">{gameWords(data).length >= GAMES_MIN_WORDS ? 'זיכרון ותפיסת מילים' : `🔒 עוד ${GAMES_MIN_WORDS - gameWords(data).length} מילים`}</span>
+            </button>
+          </div>
 
           <button
             type="button"
