@@ -266,4 +266,8 @@ export const CATEGORY_HE: Record<WordDef['category'], string> = {
   action: 'זו פעולה',
   number: 'זה מספר',
   place: 'זו מילה שאומרת איפה',
+  food: 'זה משהו שאוכלים או שותים',
+  clothing: 'זה בגד',
+  weather: 'זה מזג אוויר',
+  school: 'זה משהו מבית הספר',
 };

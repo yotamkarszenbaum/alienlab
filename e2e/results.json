@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-05T10:04:32.427Z",
+  "ranAt": "2026-12-05T10:58:18.003Z",
   "results": [
     {
       "id": 1,
@@ -304,13 +304,18 @@
       "pass": true
     },
     {
+      "name": "ארבע תחנות חדשות ותרגול נוסף לכל תחנה",
+      "actual": "תחנות במעבדה: 7; \"בעלי חיים\" אחרי המעבדה: available, \"אוכל ושתייה\": locked; כפתורי תרגול נוסף: 3; תרגול \"דברים בכדור הארץ\": ball:word_to_picture, apple:picture_to_word; בתחנה החדשה: רקע animals, שלב fish-discover, ציור \"דג כתום\" (10 צורות)",
+      "pass": true
+    },
+    {
       "name": "המוח השקוף של קוסמו",
-      "actual": "RED במוח: guess:color:red,cut:kind:apple; בתיקון הוצג שינוי: kind:apple → color:red; שינויים אחרונים במוח: 3; מילים שקוסמו עוד מתבלבל בהן: 0",
+      "actual": "RED במוח: guess:color:red,cut:kind:apple; בתיקון הוצג שינוי: kind:apple → color:red; שינויים אחרונים במוח: 5; מילים שקוסמו עוד מתבלבל בהן: 12",
       "pass": true
     },
     {
       "name": "חזרה מרווחת בתוך המשחק: קוסמו מבקש תזכורת",
-      "actual": "בכניסה לתחנה אחרי יום: מילה red, 4 מילים לבחירה מול תמונה (המילה לא מוצגת מראש); נרשמה חזרה מאוחרת: 1; קוסמו \"נזכר\": 1",
+      "actual": "בכניסה לתחנה אחרי יום: מילה big, 4 מילים לבחירה מול תמונה (המילה לא מוצגת מראש); נרשמה חזרה מאוחרת: 1; קוסמו \"נזכר\": 1",
       "pass": true
     },
     {
@@ -415,7 +420,7 @@
     },
     {
       "name": "אזור הורים ברמה 3",
-      "actual": "עמודת הרכבה ל-cup: \"איית לבד (1)\"; 25מילים שהילד נחשף אליהן (מתוך 25)",
+      "actual": "עמודת הרכבה ל-cup: \"איית לבד (1)\"; 25מילים שהילד נחשף אליהן (מתוך 57)",
       "pass": true
     },
     {
@@ -425,7 +430,7 @@
     },
     {
       "name": "משחק חדש מההתחלה (מסך הפתיחה)",
-      "actual": "כפתור \"משחק חדש\": true; AlienLab v1.9.0; \"ביטול\" שמר 148 ניסיונות; אחרי אישור: מסך בחירת רמה true, ניסיונות שמורים 0; רמה חדשה שנבחרה: 2",
+      "actual": "כפתור \"משחק חדש\": true; AlienLab v2.0.0; \"ביטול\" שמר 148 ניסיונות; אחרי אישור: מסך בחירת רמה true, ניסיונות שמורים 0; רמה חדשה שנבחרה: 2",
       "pass": true
     },
     {
@@ -441,6 +446,46 @@
     {
       "name": "שמירה מהגרסה הקודמת (v1) נטענת",
       "actual": "רמה: \"⭐ צוערי חלל\"; יחידה 1: completed; יחידה 2 ממשיכה מ-blue-discover",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"animals\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: animals; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"food\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: food; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"clothes\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: clothes; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"school\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: school; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"animals\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"food\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"clothes\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"school\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {

@@ -51,7 +51,7 @@ function Shell() {
   }, []);
 
   const nav = useMemo(() => ({ screen, go }), [screen, go]);
-  const key = screen.name + ('unitId' in screen ? screen.unitId : '') + ('mode' in screen ? screen.mode : '');
+  const key = screen.name + ('unitId' in screen ? screen.unitId ?? '' : '') + ('mode' in screen ? screen.mode : '');
 
   let body;
   switch (screen.name) {
@@ -71,7 +71,7 @@ function Shell() {
       body = <UnitScreen key={screen.unitId} unitId={screen.unitId} />;
       break;
     case 'review':
-      body = <ReviewScreen key={screen.mode} mode={screen.mode} />;
+      body = <ReviewScreen key={screen.mode + (screen.unitId ?? '')} mode={screen.mode} unitId={screen.unitId} />;
       break;
     case 'brain':
       body = <BrainScreen />;

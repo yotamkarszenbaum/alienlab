@@ -65,7 +65,11 @@ function helpers(page) {
         await click('[data-testid=teach-pool] button[data-correct=true]:not([disabled])');
         await click('[data-testid=start-test-btn]');
       } else if (phase === 'test') {
-        await page.waitForSelector('[data-testid=alien-choice]', { timeout: 8000 });
+        await page.waitForSelector('[data-testid=alien-choice], [data-testid=help-alien-btn]', { timeout: 8000 });
+        if (!(await exists('[data-testid=alien-choice]'))) {
+          await click('[data-testid=help-alien-btn]');
+          continue;
+        }
         const right = await page.locator('[data-testid=test-scene] button:has([data-testid=alien-choice])').getAttribute('data-correct');
         await click(right === 'true' ? '[data-testid=judge-right]' : '[data-testid=judge-wrong]');
         await click(right === 'true' ? '[data-testid=next-btn]' : '[data-testid=help-alien-btn]');
@@ -672,6 +676,44 @@ const exp = {
 };
 record(17, 'נתוני למידה', 'אחרי משחק מלא + חזרה', 'השוואת מסך ההורים לנתונים שנשמרו בפועל', 'המספרים תואמים לפעולות', `מסך: יחידות ${ui.units}, נחשף ${ui.exposed}, ללא רמז ${ui.indep}, חזרות ${ui.reviews} | נתונים: ${exp.units}, ${exp.exposed}, ${exp.indep}, ${exp.reviews}; BALL עם רמז=${ui.hintedBall}`, ui.units === 3 && ui.units === exp.units && ui.exposed === 12 && ui.exposed === exp.exposed && ui.indep === exp.indep && ui.reviews === exp.reviews && ui.hintedBall >= 1);
 
+// ---- Version 2.0: four more stations, and extra practice for every finished station
+await h.click('[data-testid=home-btn]');
+await h.click('[data-testid=continue-btn]');
+const v2lab = {
+  animals: await page.getAttribute('[data-testid=station-animals]', 'data-status'),
+  food: await page.getAttribute('[data-testid=station-food]', 'data-status'),
+  stations: await page.locator('[data-testid^=station-]:not([data-testid=station-practice])').count(),
+  chips: await page.locator('[data-testid=station-practice] button').count(),
+};
+await page.screenshot({ path: SHOTS + 'd18c-lab-7-stations.png', fullPage: true });
+await h.click('[data-testid=practice-earth]');
+const practiceOpen = await h.exists('[data-testid=review-screen]');
+const practiceWords = [];
+for (let g = 0; g < 2; g++) {
+  if (!(await h.exists('[data-testid=review-screen]'))) break;
+  practiceWords.push(`${await page.getAttribute('[data-testid=review-screen]', 'data-word')}:${await page.getAttribute('[data-testid=review-screen]', 'data-mode')}`);
+  await h.click('[data-testid=options] button[data-correct=true]');
+  await h.click('[data-testid=next-btn]');
+}
+await h.click('[data-testid=home-btn]');
+await h.click('[data-testid=station-animals]');
+await sleep(400);
+// due words come back first as Kosmo's reminders (the clock was moved forward above)
+for (let k = 0; k < 4 && (await h.stepType()) === 'reminder'; k++) await h.doReminder();
+const v2animals = await page.evaluate(() => ({
+  scene: document.querySelector('[data-scene]')?.getAttribute('data-scene'),
+  step: document.querySelector('[data-testid=unit-screen]')?.getAttribute('data-step'),
+  art: document.querySelector('[data-testid=discover-step] svg.item-art')?.querySelectorAll('path, circle, ellipse, rect').length ?? 0,
+  label: document.querySelector('[data-testid=discover-step] svg.item-art')?.getAttribute('aria-label'),
+}));
+await page.screenshot({ path: SHOTS + 'd18b-animals-fish.png', fullPage: true });
+await h.click('[data-testid=home-btn]');
+note(
+  'ארבע תחנות חדשות ותרגול נוסף לכל תחנה',
+  `תחנות במעבדה: ${v2lab.stations}; "בעלי חיים" אחרי המעבדה: ${v2lab.animals}, "אוכל ושתייה": ${v2lab.food}; כפתורי תרגול נוסף: ${v2lab.chips}; תרגול "דברים בכדור הארץ": ${practiceWords.join(', ')}; בתחנה החדשה: רקע ${v2animals.scene}, שלב ${v2animals.step}, ציור "${v2animals.label}" (${v2animals.art} צורות)`,
+  v2lab.stations === 7 && v2lab.animals === 'available' && v2lab.food === 'locked' && v2lab.chips === 3 && practiceOpen && practiceWords.length === 2 && v2animals.scene === 'animals' && v2animals.step === 'fish-discover' && v2animals.art > 5,
+);
+
 // ---- Brain screen screenshot
 await h.click('[data-testid=home-btn]');
 await h.click('[data-testid=continue-btn]');
@@ -1086,7 +1128,7 @@ await gotoParents(p3, h3);
 const spellCol = await h3.text(`[data-testid=spell-${spellInfo?.secondId}]`);
 const exposed3 = await p3.evaluate(() => document.querySelector('[data-testid=stat-exposed]').textContent);
 await p3.screenshot({ path: SHOTS + 'd26-parents-level3.png', fullPage: true });
-note('אזור הורים ברמה 3', `עמודת הרכבה ל-${spellInfo?.secondId}: "${spellCol}"; ${exposed3.replace(/\s+/g, ' ')}`, spellCol.includes('לבד') && exposed3.includes('מתוך 25'));
+note('אזור הורים ברמה 3', `עמודת הרכבה ל-${spellInfo?.secondId}: "${spellCol}"; ${exposed3.replace(/\s+/g, ' ')}`, spellCol.includes('לבד') && exposed3.includes('מתוך 57'));
 note('שגיאות JavaScript ברמה 3', p3errors.length ? p3errors.join(' | ') : 'אין', p3errors.length === 0);
 // ---- "New game" from the home screen (same device, new player)
 await h3.click('[data-testid=home-btn]');
@@ -1260,6 +1302,75 @@ await hm.playUnit({ 'earth-spell': async () => {
 await pm.screenshot({ path: SHOTS + `m${String(shotN++).padStart(2, '0')}-parents.png`, fullPage: true });
 record(18, 'תצוגת נייד', 'מסך 375×740 עם מגע', 'מעבר על כל המסכים של יחידות 1–2 ואזור ההורים', 'בלי גלילה אופקית ובלי כפתורים חסומים/קטנים', `גלילה אופקית: ${overflow.length ? overflow.join(', ') : 'אין'}; כפתורים קטנים מ-44px או חתוכים: ${tooSmall.size ? [...tooSmall].slice(0, 6).join(' | ') : 'אין'}`, overflow.length === 0 && tooSmall.size === 0);
 await mob.close();
+
+// =========================================================================
+// Version 2.0: play the four new stations from start to summary
+// (level 1: discover, practice, "Kosmo says", teach Kosmo, mission;
+//  level 3 in one station: mix-ups, spelling, fill-in, longer words)
+// =========================================================================
+async function playNewStations(level, ids) {
+  const c = await browser.newContext({ viewport: { width: 1100, height: 860 }, locale: 'he-IL' });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => pageErrors.push(e.message));
+  const hh = helpers(p);
+  await p.goto(BASE_URL);
+  await p.evaluate((lv) => {
+    localStorage.clear();
+    localStorage.setItem(
+      'alienlab:save',
+      JSON.stringify({ version: 2, createdAt: Date.now(), game: { introSeen: true, level: lv, completedUnits: ['earth', 'colors', 'lab'], unlockedUnits: ['earth', 'colors', 'lab', 'animals', 'food', 'clothes', 'school'] } }),
+    );
+  }, level);
+  await p.reload();
+  await hh.click('[data-testid=continue-btn]');
+  const out = {};
+  for (const id of ids) {
+    await hh.click(`[data-testid=station-${id}]`);
+    const seen = [];
+    let scene = '';
+    let ok = true;
+    await hh
+      .playUnit({
+        each: async (sid, type) => {
+          seen.push(type);
+          if (!scene) scene = await p.getAttribute('[data-scene]', 'data-scene');
+          if (type === 'teach' && !seen.includes('teach-shot')) {
+            seen.push('teach-shot');
+            await p.screenshot({ path: SHOTS + `d40-${id}-L${level}-teach.png`, fullPage: true });
+          }
+          if (type === 'play' && !seen.includes('play-shot')) {
+            seen.push('play-shot');
+            await p.screenshot({ path: SHOTS + `d41-${id}-L${level}-mission.png`, fullPage: true });
+          }
+        },
+      })
+      .catch((e) => {
+        ok = false;
+        seen.push(`error: ${e.message.slice(0, 80)}`);
+      });
+    const done = await hh.exists('[data-testid=summary-step]');
+    await p.screenshot({ path: SHOTS + `d42-${id}-L${level}-summary.png`, fullPage: true });
+    const sv = await hh.save();
+    out[id] = { ok: ok && done, scene, types: [...new Set(seen.filter((x) => !x.endsWith('-shot')))].join(','), completed: sv.game.completedUnits.includes(id), mission: sv.game.completedMissions?.length ?? 0 };
+    if (!done) {
+      const last = await p.locator('[data-step-type]').first().getAttribute('data-step-type').catch(() => '?');
+      out[id].types += ` (נעצר בשלב: ${last})`;
+    }
+    if (await hh.exists('[data-testid=back-to-lab]')) await hh.click('[data-testid=back-to-lab]');
+    else {
+      await hh.click('[data-testid=home-btn]');
+      if (await hh.exists('[data-testid=continue-btn]')) await hh.click('[data-testid=continue-btn]');
+    }
+  }
+  await c.close();
+  return out;
+}
+const newL1 = await playNewStations(1, ['animals', 'food', 'clothes', 'school']);
+for (const [id, r] of Object.entries(newL1))
+  note(`תחנה חדשה "${id}" ברמה 1 מההתחלה עד הסוף`, `רקע: ${r.scene}; סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && r.scene === id && /teach/.test(r.types) && /play/.test(r.types) && /says/.test(r.types));
+const newL3 = await playNewStations(3, ['animals', 'food', 'clothes', 'school']);
+for (const [id, r] of Object.entries(newL3))
+  note(`תחנה חדשה "${id}" ברמה 3 מההתחלה עד הסוף`, `סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && ['mixup', 'spell', 'fill', 'teach', 'play'].every((t) => r.types.includes(t)));
 
 note('שגיאות JavaScript בזמן הריצה', pageErrors.length ? pageErrors.join(' | ') : 'אין', pageErrors.length === 0);
 

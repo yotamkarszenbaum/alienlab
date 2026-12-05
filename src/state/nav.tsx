@@ -6,7 +6,7 @@ export type Screen =
   | { name: 'level' }
   | { name: 'lab'; message?: string }
   | { name: 'unit'; unitId: string }
-  | { name: 'review'; mode: 'due' | 'practice' }
+  | { name: 'review'; mode: 'due' | 'practice' | 'station'; unitId?: string }
   | { name: 'brain' }
   | { name: 'workshop' }
   | { name: 'mastery' }

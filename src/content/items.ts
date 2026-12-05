@@ -44,7 +44,12 @@ export function sameItem(a: ItemSpec, b: ItemSpec): boolean {
 }
 
 // Hebrew labels (accessibility labels, parents area, alien speech)
-export const KIND_HE: Record<Kind, { noun: string; plural: string; gender: 'm' | 'f'; definite: string }> = {
+/**
+ * fixedColor: the thing always has the same colour (a cow, the sun, milk), so the
+ * description leaves the colour out. pluralNoun: the noun is plural in Hebrew
+ * (נעליים, גרביים, מים), so adjectives take the plural form.
+ */
+export const KIND_HE: Record<Kind, { noun: string; plural: string; gender: 'm' | 'f'; definite: string; fixedColor?: true; pluralNoun?: true }> = {
   apple: { noun: 'תפוח', plural: 'תפוחים', gender: 'm', definite: 'התפוח' },
   ball: { noun: 'כדור', plural: 'כדורים', gender: 'm', definite: 'הכדור' },
   cat: { noun: 'חתול', plural: 'חתולים', gender: 'm', definite: 'החתול' },
@@ -57,6 +62,39 @@ export const KIND_HE: Record<Kind, { noun: string; plural: string; gender: 'm' |
   key: { noun: 'מפתח', plural: 'מפתחות', gender: 'm', definite: 'המפתח' },
   hat: { noun: 'כובע', plural: 'כובעים', gender: 'm', definite: 'הכובע' },
   table: { noun: 'שולחן', plural: 'שולחנות', gender: 'm', definite: 'השולחן' },
+  // ---- version 2.0 stations ----
+  fish: { noun: 'דג', plural: 'דגים', gender: 'm', definite: 'הדג' },
+  bird: { noun: 'ציפור', plural: 'ציפורים', gender: 'f', definite: 'הציפור' },
+  cow: { noun: 'פרה', plural: 'פרות', gender: 'f', definite: 'הפרה', fixedColor: true },
+  frog: { noun: 'צפרדע', plural: 'צפרדעים', gender: 'f', definite: 'הצפרדע', fixedColor: true },
+  lion: { noun: 'אריה', plural: 'אריות', gender: 'm', definite: 'האריה', fixedColor: true },
+  monkey: { noun: 'קוף', plural: 'קופים', gender: 'm', definite: 'הקוף', fixedColor: true },
+  elephant: { noun: 'פיל', plural: 'פילים', gender: 'm', definite: 'הפיל', fixedColor: true },
+  rabbit: { noun: 'ארנב', plural: 'ארנבים', gender: 'm', definite: 'הארנב' },
+  bread: { noun: 'לחם', plural: 'לחמים', gender: 'm', definite: 'הלחם', fixedColor: true },
+  milk: { noun: 'חלב', plural: 'חלב', gender: 'm', definite: 'החלב', fixedColor: true },
+  egg: { noun: 'ביצה', plural: 'ביצים', gender: 'f', definite: 'הביצה' },
+  banana: { noun: 'בננה', plural: 'בננות', gender: 'f', definite: 'הבננה' },
+  pizza: { noun: 'פיצה', plural: 'פיצות', gender: 'f', definite: 'הפיצה', fixedColor: true },
+  cake: { noun: 'עוגה', plural: 'עוגות', gender: 'f', definite: 'העוגה' },
+  cheese: { noun: 'גבינה', plural: 'גבינות', gender: 'f', definite: 'הגבינה', fixedColor: true },
+  water: { noun: 'מים', plural: 'מים', gender: 'm', definite: 'המים', fixedColor: true, pluralNoun: true },
+  shirt: { noun: 'חולצה', plural: 'חולצות', gender: 'f', definite: 'החולצה' },
+  shoes: { noun: 'נעליים', plural: 'נעליים', gender: 'f', definite: 'הנעליים', pluralNoun: true },
+  sun: { noun: 'שמש', plural: 'שמשות', gender: 'f', definite: 'השמש', fixedColor: true },
+  rain: { noun: 'גשם', plural: 'גשמים', gender: 'm', definite: 'הגשם', fixedColor: true },
+  dress: { noun: 'שמלה', plural: 'שמלות', gender: 'f', definite: 'השמלה' },
+  coat: { noun: 'מעיל', plural: 'מעילים', gender: 'm', definite: 'המעיל' },
+  snow: { noun: 'שלג', plural: 'שלג', gender: 'm', definite: 'השלג', fixedColor: true },
+  socks: { noun: 'גרביים', plural: 'גרביים', gender: 'm', definite: 'הגרביים', pluralNoun: true },
+  book: { noun: 'ספר', plural: 'ספרים', gender: 'm', definite: 'הספר' },
+  pen: { noun: 'עט', plural: 'עטים', gender: 'm', definite: 'העט' },
+  bag: { noun: 'תיק', plural: 'תיקים', gender: 'm', definite: 'התיק' },
+  chair: { noun: 'כיסא', plural: 'כיסאות', gender: 'm', definite: 'הכיסא' },
+  pencil: { noun: 'עיפרון', plural: 'עפרונות', gender: 'm', definite: 'העיפרון' },
+  ruler: { noun: 'סרגל', plural: 'סרגלים', gender: 'm', definite: 'הסרגל' },
+  clock: { noun: 'שעון', plural: 'שעונים', gender: 'm', definite: 'השעון' },
+  eraser: { noun: 'מחק', plural: 'מחקים', gender: 'm', definite: 'המחק' },
 };
 
 type Forms = { m: string; f: string; mp: string; fp: string };
@@ -101,11 +139,11 @@ export function describeItemHe(i: ItemSpec): string {
   const k = KIND_HE[i.kind];
   const g = k.gender;
   const plural = !!i.count && i.count > 1;
-  const form = (f: Forms) => (plural ? (g === 'm' ? f.mp : f.fp) : f[g]);
+  const form = (f: Forms) => (plural || k.pluralNoun ? (g === 'm' ? f.mp : f.fp) : f[g]);
   const parts: string[] = [];
   if (plural) parts.push(NUMBER_HE[i.count as 2 | 3][g], k.plural);
   else parts.push(k.noun);
-  parts.push(form(COLOR_HE[i.color]));
+  if (!k.fixedColor) parts.push(form(COLOR_HE[i.color]));
   const s = SIZE_HE[i.size];
   if (s) parts.push(form(s));
   const st = STATE_HE[i.state];
@@ -139,14 +177,50 @@ const KIND_COLORS: Record<Kind, ColorName[]> = {
   key: ['yellow', 'gray'],
   hat: ['red', 'blue', 'yellow', 'green', 'purple'],
   table: ['brown', 'white'],
+  // ---- version 2.0 stations ----
+  fish: ['orange', 'blue', 'yellow'],
+  bird: ['blue', 'red', 'yellow'],
+  cow: ['white'],
+  frog: ['green'],
+  lion: ['orange'],
+  monkey: ['brown'],
+  elephant: ['gray'],
+  rabbit: ['white', 'gray', 'brown'],
+  bread: ['brown'],
+  milk: ['white'],
+  egg: ['white', 'brown'],
+  banana: ['yellow', 'green'],
+  pizza: ['orange'],
+  cake: ['brown', 'white', 'purple'],
+  cheese: ['yellow'],
+  water: ['blue'],
+  shirt: ['red', 'blue', 'yellow', 'green', 'purple'],
+  shoes: ['brown', 'black', 'red', 'blue'],
+  sun: ['yellow'],
+  rain: ['gray'],
+  dress: ['red', 'blue', 'purple', 'yellow'],
+  coat: ['blue', 'red', 'green', 'brown'],
+  snow: ['white'],
+  socks: ['red', 'blue', 'yellow', 'green'],
+  book: ['red', 'blue', 'green', 'yellow'],
+  pen: ['blue', 'red', 'black'],
+  bag: ['red', 'blue', 'green', 'purple', 'black'],
+  chair: ['brown', 'red', 'blue', 'green'],
+  pencil: ['yellow', 'red', 'blue'],
+  ruler: ['yellow', 'blue', 'green'],
+  clock: ['red', 'blue', 'white'],
+  eraser: ['white', 'red', 'blue'],
 };
 
-/** Kinds that are never part of the default catalogue (furniture used as a reference). */
-const NOT_IN_DEFAULT: Kind[] = ['table'];
+/**
+ * The default catalogue (distractor pools, "any thing" pools) stays the first
+ * three stations' things; later stations always name their kinds.
+ */
+export const CORE_KINDS: Kind[] = ['apple', 'ball', 'cat', 'dog', 'car', 'star', 'cup', 'box', 'door', 'key', 'hat'];
 
 export function catalog(opts: { sizes?: Size[]; kinds?: Kind[]; states?: ItemState[] } = {}): ItemSpec[] {
   const sizes = opts.sizes ?? ['normal'];
-  const kinds = opts.kinds ?? (Object.keys(KIND_COLORS) as Kind[]).filter((k) => !NOT_IN_DEFAULT.includes(k));
+  const kinds = opts.kinds ?? CORE_KINDS;
   const out: ItemSpec[] = [];
   for (const k of kinds) {
     const states: ItemState[] = STATEFUL_KINDS.includes(k) ? (opts.states ?? ['closed', 'open']) : ['none'];

@@ -121,7 +121,7 @@ describe('alien mind — other concept types', () => {
   });
 
   it('every generated scene has exactly one item matching the alien guess', () => {
-    for (const w of [RED, BIG, DOG, OPEN, getWord('green'), getWord('close'), getWord('under')]) {
+    for (const w of [RED, BIG, DOG, OPEN, getWord('green'), getWord('close'), getWord('under'), ...['fish', 'banana', 'shirt', 'pen'].map(getWord)]) {
       for (const ex of w.teach!.pool.filter((i) => hasFeature(i, w.target))) {
         const k = teachExample(emptyConcept(w.id), w.target, ex, 1).knowledge;
         const g = sharedFeatures([ex])[0];
@@ -130,6 +130,20 @@ describe('alien mind — other concept types', () => {
           expect(scene.length).toBe(3);
           expect(scene.filter((i) => hasFeature(i, g)).length).toBe(1);
         }
+      }
+    }
+  });
+});
+
+describe('alien mind — test scenes never run out', () => {
+  it('after every fitting teach picture was shown, the test still has a picture that fits', () => {
+    const teachable = ['red', 'green', 'dog', 'big', 'open', 'close', 'under', 'fish', 'banana', 'shirt', 'pen'].map(getWord);
+    for (const w of teachable) {
+      let k = emptyConcept(w.id);
+      for (const ex of w.teach!.pool.filter((i) => hasFeature(i, w.target))) k = teachExample(k, w.target, ex, 1).knowledge;
+      for (let v = 0; v < 6; v++) {
+        const scene = buildTestScene(w.target, k, w.teach!.testPool, v);
+        expect(scene.some((i) => hasFeature(i, w.target)), `${w.id} v${v}`).toBe(true);
       }
     }
   });

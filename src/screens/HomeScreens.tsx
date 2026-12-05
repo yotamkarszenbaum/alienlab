@@ -359,6 +359,24 @@ export function LabScreen({ message }: { message?: string }) {
             })}
           </div>
 
+          {data.game.completedUnits.length > 0 && (
+            <div className="card p-3 flex flex-wrap items-center gap-2" data-testid="station-practice">
+              <span className="font-extrabold text-lg">🔁 עוד תרגול בתחנה:</span>
+              {UNITS.filter((u) => data.game.completedUnits.includes(u.id)).map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  className="btn btn-soft !min-h-[44px] !py-1 !px-4 !text-base"
+                  style={{ borderColor: u.accent }}
+                  onClick={() => go({ name: 'review', mode: 'station', unitId: u.id })}
+                  data-testid={`practice-${u.id}`}
+                >
+                  {u.titleHe}
+                </button>
+              ))}
+            </div>
+          )}
+
           <button
             type="button"
             className={`card p-4 flex items-center gap-4 text-start cursor-pointer ${workshopOpen(data) ? 'bg-[#f2fff9] border-teal' : ''}`}

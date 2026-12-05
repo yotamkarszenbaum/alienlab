@@ -28,6 +28,10 @@ const SCENE_TITLE: Record<MissionDef['scene'], string> = {
   supply: 'ארגז האספקה של החללית',
   colors: 'מכונת הצבעים',
   door: 'הדרך לחדר הבקרה',
+  zoo: 'גן החיות של החללית',
+  picnic: 'סל הפיקניק בחלל',
+  suitcase: 'המזוודה של קוסמו',
+  schoolbag: 'התיק של קוסמו',
 };
 
 export function MissionScene({ m, steps, doneCount, finished = false, solo }: { m: MissionDef; steps: MissionStepDef[]; doneCount: number; finished?: boolean; solo?: number }) {
@@ -205,6 +209,10 @@ const FAIL_HE: Record<MissionDef['scene'], string> = {
   supply: 'ארגז האספקה לא מקבל את זה — זה לא מה שביקשו! 📦🚫',
   colors: 'מכונת הצבעים מצפצפת: 🚫 זה לא מה שהיא צריכה!',
   door: 'אוי, זה לא עבד — שום דבר לא זז! 🚪🚫',
+  zoo: 'החיות בגן מסתכלות בבלבול — זה לא מי שביקשו! 🦁🚫',
+  picnic: 'סל הפיקניק לא מקבל את זה — זה לא מה שביקשו! 🧺🚫',
+  suitcase: 'המזוודה לא נסגרת — זה לא הבגד שביקשו! 🧳🚫',
+  schoolbag: 'התיק לא נסגר — זה לא מה שצריך לבית הספר! 🎒🚫',
 };
 
 function askLineFor(plan: MissionPlan, step: MissionStepDef, afterWrong: boolean): string {

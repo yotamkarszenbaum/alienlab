@@ -2,6 +2,7 @@ import type { Level, MissionDef, SentenceDef, StepDef, UnitDef } from '../engine
 import { inLevel, inRange } from './levels';
 import { item, items, placed } from './items';
 import { WORDS_BY_ID } from './words';
+import { MORE_MISSIONS, MORE_UNITS } from './stations2';
 import { COLORS_OPENING, COLORS_REVIEW, EARTH_OPENING, EARTH_REVIEW, LAB_OPENING, LAB_REVIEW } from './mixups';
 
 // ---------------------------------------------------------------------------
@@ -164,6 +165,7 @@ export const UNITS: UnitDef[] = [
     icon: [item('key', 'yellow'), item('door', 'purple', 'normal', 'closed')],
     accent: '#ff8a3d',
     wordIds: ['key', 'door', 'open', 'close', 'box', 'star', 'table', 'on', 'under', 'in'],
+    unlocksUnitId: 'animals',
     steps: [
       { id: 'lab-mixup', type: 'mixup', opening: true, minLevel: 2, rounds: LAB_OPENING },
       ...wordSteps('key'),
@@ -248,6 +250,7 @@ export const UNITS: UnitDef[] = [
       { id: 'lab-summary', type: 'summary' },
     ],
   },
+  ...MORE_UNITS,
 ];
 
 export const SENTENCES: SentenceDef[] = [
@@ -547,6 +550,7 @@ export const MISSIONS: MissionDef[] = [
       },
     ],
   },
+  ...MORE_MISSIONS,
 ];
 
 export const UNITS_BY_ID: Record<string, UnitDef> = Object.fromEntries(UNITS.map((u) => [u.id, u]));

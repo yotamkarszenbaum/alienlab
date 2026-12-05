@@ -229,14 +229,18 @@ export function buildTestScene(target: Feature, k: ConceptKnowledge, pool: ItemS
 
   if (guess && !sameFeature(guess, target)) {
     const decoy = pickRotating(fresh, (i) => hasFeature(i, guess) && !hasFeature(i, target), variant, []);
-    const correct = pickRotating(fresh, (i) => hasFeature(i, target) && !hasFeature(i, guess), variant, [decoy]);
+    const correct =
+      pickRotating(fresh, (i) => hasFeature(i, target) && !hasFeature(i, guess), variant, [decoy]) ??
+      // Every fresh fitting picture was already used: show a known one again rather than a scene with no answer.
+      pickRotating(pool, (i) => hasFeature(i, target) && !hasFeature(i, guess), variant, [decoy]);
     const neutral = pickRotating(fresh, (i) => !hasFeature(i, target) && !hasFeature(i, guess), variant, [decoy, correct]);
     scene = [decoy, correct, neutral];
   } else {
     const others = shared.filter((f) => !sameFeature(f, target));
     const correct =
       pickRotating(fresh, (i) => hasFeature(i, target) && others.every((f) => !hasFeature(i, f)), variant, []) ??
-      pickRotating(fresh, (i) => hasFeature(i, target), variant, []);
+      pickRotating(fresh, (i) => hasFeature(i, target), variant, []) ??
+      pickRotating(pool, (i) => hasFeature(i, target), variant, []);
     const exampleFeatures = exs.flatMap(salientFeatures).filter((f) => f.dim !== target.dim);
     const trapFeatures = (others.length ? others : exampleFeatures).sort(byBias);
     const trap = pickRotating(

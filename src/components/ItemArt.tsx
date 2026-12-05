@@ -1,5 +1,6 @@
 import type { ColorName, ItemSpec } from '../engine/types';
 import { describeItemHe } from '../content/items';
+import { MORE_SHAPES } from './ItemArtMore';
 
 // Original 2D illustrations drawn in SVG (no external image files).
 // viewBox 0 0 120 120, ground line at y=112 so sizes compare naturally.
@@ -330,8 +331,10 @@ export function ItemShape({ item }: { item: ItemSpec }) {
       return <Hat t={t} />;
     case 'table':
       return <Table t={t} />;
-    default:
-      return <Fallback label={describeItemHe(item)} />;
+    default: {
+      const More = MORE_SHAPES[item.kind];
+      return More ? <More t={t} /> : <Fallback label={describeItemHe(item)} />;
+    }
   }
 }
 
