@@ -202,6 +202,39 @@ export interface FillDef {
   tipHe: string;
 }
 
+/**
+ * A listening round: Kosmo says a word (ref); the child picks the picture whose
+ * word rhymes with it, or starts with the same sound. All three are word ids.
+ */
+export interface SoundRoundDef {
+  id: string;
+  kind: 'rhyme' | 'starts';
+  ref: string;
+  answer: string;
+  others: [string, string];
+}
+
+/**
+ * A letters round: the word is shown with a gap (start, length); the child
+ * hears it and picks the missing letter(s). `family` lists words of the same
+ * pattern, shown after the answer (CAT · HAT · BAT).
+ */
+export interface PhonicsRoundDef {
+  id: string;
+  minLevel?: Level;
+  maxLevel?: Level;
+  /** The whole word, in capitals. */
+  word: string;
+  gap: [number, number];
+  /** The right letters first, then the distractors. */
+  options: [string, string, string];
+  /** A word id for a picture and data (when the word is in the game). */
+  wordId?: string;
+  /** Hebrew meaning, for words that are not in the game. */
+  he?: string;
+  family?: string[];
+}
+
 export interface ReadQuestionDef {
   id: string;
   promptHe: string;
@@ -227,6 +260,10 @@ export type StepDef = { minLevel?: Level; maxLevel?: Level } & (
   | { id: string; type: 'spell'; wordIds: string[]; /** harder words for level 3 */ wordIdsL3?: string[] }
   | { id: string; type: 'fill'; sentences: FillDef[] }
   | { id: string; type: 'read'; titleHe: string; lines: string[]; questions: ReadQuestionDef[] }
+  /** Level 1: listening-only sound games (rhymes, "starts like"). */
+  | { id: string; type: 'sounds'; rounds: SoundRoundDef[] }
+  /** Levels 2–3: letters and sounds (word families, short vowels, letter pairs like SH / EE). */
+  | { id: string; type: 'phonics'; rounds: PhonicsRoundDef[] }
   | { id: string; type: 'teach'; conceptId: string }
   | { id: string; type: 'play'; missionId: string }
   | { id: string; type: 'summary' }
@@ -251,6 +288,8 @@ export type SceneEffect =
 export interface MissionStepDef {
   id: string;
   minLevel?: Level;
+  /** Last level that plays this step (level 3 asks in phrases instead). */
+  maxLevel?: Level;
   promptEn: string;
   promptHe: string;
   wordIds: string[];

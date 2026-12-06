@@ -28,6 +28,7 @@ function MessageCard({ titleHe, lines, highlight }: { titleHe: string; lines: st
 }
 
 export function ReadStep({ stepId, titleHe, lines, questions, onDone }: { stepId: string; titleHe: string; lines: string[]; questions: ReadQuestionDef[]; onDone: () => void }) {
+  const story = titleHe.startsWith('סיפור');
   const [i, setI] = useState(0);
   const build = (k: number) => buildReadQuestion(questions[k], lines, { taskId: `${stepId}:${questions[k].id}`, variant: k });
   const [q, setQ] = useState(() => build(0));
@@ -35,14 +36,14 @@ export function ReadStep({ stepId, titleHe, lines, questions, onDone }: { stepId
   return (
     <div className="flex flex-col gap-2" data-testid="read-step">
       <p className="text-center font-bold text-ink-soft" aria-live="polite">
-        📖 קוראים הודעה — שאלה {i + 1} מתוך {questions.length}
+        📖 {story ? 'קוראים סיפור' : 'קוראים הודעה'} — שאלה {i + 1} מתוך {questions.length}
       </p>
       <ChoiceQuestion
         question={q}
         phase="learn"
-        askLine={i === 0 ? 'הגיעה הודעה באנגלית מהמפקד! קראו אותה, ועזרו לי להבין: ' + questions[0].promptHe : questions[i].promptHe}
+        askLine={i === 0 ? (story ? 'הנה סיפור קצר באנגלית! קראו אותו, ועזרו לי להבין: ' : 'הגיעה הודעה באנגלית מהמפקד! קראו אותה, ועזרו לי להבין: ') + questions[0].promptHe : questions[i].promptHe}
         header={(level) => <MessageCard titleHe={titleHe} lines={lines} highlight={level >= 1 ? questions[i].line : null} />}
-        successLine={(_, withHelp) => (withHelp ? 'נכון! מצאתם את זה בהודעה בעזרת רמז.' : 'נכון! קראתם והבנתם לבד — כל הכבוד!')}
+        successLine={(_, withHelp) => (withHelp ? `נכון! מצאתם את זה ${story ? 'בסיפור' : 'בהודעה'} בעזרת רמז.` : 'נכון! קראתם והבנתם לבד — כל הכבוד!')}
         continueLabel={last ? 'המשך' : 'לשאלה הבאה'}
         onComplete={() => {
           if (last) return onDone();

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KosmoSource, MissionDef, MissionStepDef, SaveData, UnitDef } from '../../engine/types';
-import { inLevel } from '../../content/levels';
+import { inRange } from '../../content/levels';
 import { levelOfGame } from '../../engine/gameProgress';
 import { ItemArt } from '../../components/ItemArt';
 import { AlienStage, BigButton, EnglishWord, OptionCard, TaskLine } from '../../components/ui';
@@ -109,7 +109,7 @@ export function PlayStep({ missionId, unit, onDone, onGoToStep }: { missionId: s
   const { data, update } = useGame();
   const m = MISSIONS_BY_ID[missionId];
   const level = levelOfGame(data.game);
-  const [steps] = useState(() => m.steps.filter((s) => inLevel(s.minLevel, level)));
+  const [steps] = useState(() => m.steps.filter((s) => inRange(s.minLevel, s.maxLevel, level)));
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<'intro' | 'steps' | 'done'>('intro');
   const [solo, setSolo] = useState(0);

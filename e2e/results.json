@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-06T17:04:36.828Z",
+  "ranAt": "2026-12-06T19:54:12.802Z",
   "results": [
     {
       "id": 1,
@@ -244,6 +244,11 @@
       "pass": true
     },
     {
+      "name": "משחק צלילים (גילי 6–7): חרוזים וצליל ראשון, בלי קריאה",
+      "actual": "סוג הסבב הראשון: rhyme; תמונות: 3, כפתורי השמעה: 3; אחרי טעות: \"APPLE לא נשמע כמו CAT. הקשיבו שוב ונסו תמונה אחרת.…\"; אחרי תשובה נכונה: \"נכון! CAT ו-HAT נגמרות באותו צליל: -AT.…\"; נרשם בנתוני המילים: 0",
+      "pass": true
+    },
+    {
       "name": "משימה: קוסמו מנסה ראשון לפי מה שלימדו אותו",
       "actual": "BALL (לא לימדו): kosmo-wrong, בחר opt-apple.green.normal.none (מתבלבל עם APPLE); APPLE: asks (כבר מכיר BALL, אז שואל); DOG (לימדו בשלב הלימוד): alone; קוסמו לבד: 1; BALL נכנסה למילון: fix",
       "pass": true
@@ -339,6 +344,11 @@
       "pass": true
     },
     {
+      "name": "רמה 2: אותיות וצלילים (משפחות מילים)",
+      "actual": "מילה: CAT, מוצגת כ-_AT; אחרי אות שגויה: \"עם B יוצא BAT, וזה לא מה שקוסמו אמר. הקשיבו שוב: C…\"; אחרי האות הנכונה: CAT, \"נכון! CAT = חתול. ועוד מילים מאותה משפחה: CAT · HAT · BAT.…\"",
+      "pass": true
+    },
+    {
       "name": "רמה 2: איות מילים קצרות (CVC)",
       "actual": "מילים לאיות: cat; קוסמו כתב קודם: \"קוסמו כתב: KAT\"",
       "pass": true
@@ -410,7 +420,7 @@
     },
     {
       "name": "רמה 3: קריאת הודעה",
-      "actual": "שורות בהודעה: 4; אחרי טעות הודגשה שורה 1; שאלות שנענו: q1, q1, q1, q2, q2, q2, q3, q3",
+      "actual": "שורות בהודעה: 4; אחרי טעות הודגשה שורה 1; שאלות שנענו: q1, q2, q3, q1, q1, q1, q2, q2, q2, q3, q3, q3, q1, q1, q1, q2, q2, q2, q3, q3",
       "pass": true
     },
     {
@@ -445,7 +455,7 @@
     },
     {
       "name": "משחק חדש מההתחלה (מסך הפתיחה)",
-      "actual": "כפתור \"משחק חדש\": true; AlienLab v2.2.0; \"ביטול\" שמר 148 ניסיונות; אחרי אישור: מסך בחירת רמה true, ניסיונות שמורים 0; רמה חדשה שנבחרה: 2",
+      "actual": "כפתור \"משחק חדש\": true; AlienLab v2.3.0; \"ביטול\" שמר 160 ניסיונות; אחרי אישור: מסך בחירת רמה true, ניסיונות שמורים 0; רמה חדשה שנבחרה: 2",
       "pass": true
     },
     {
@@ -465,42 +475,42 @@
     },
     {
       "name": "תחנה חדשה \"animals\" ברמה 1 מההתחלה עד הסוף",
-      "actual": "רקע: animals; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "actual": "רקע: animals; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"food\" ברמה 1 מההתחלה עד הסוף",
-      "actual": "רקע: food; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "actual": "רקע: food; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"clothes\" ברמה 1 מההתחלה עד הסוף",
-      "actual": "רקע: clothes; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "actual": "רקע: clothes; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"school\" ברמה 1 מההתחלה עד הסוף",
-      "actual": "רקע: school; סוגי שלבים: discover,practice,says,teach,play,summary; הושלמה: true",
+      "actual": "רקע: school; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"animals\" ברמה 3 מההתחלה עד הסוף",
-      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"food\" ברמה 3 מההתחלה עד הסוף",
-      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"clothes\" ברמה 3 מההתחלה עד הסוף",
-      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {
       "name": "תחנה חדשה \"school\" ברמה 3 מההתחלה עד הסוף",
-      "actual": "סוגי שלבים: mixup,discover,practice,fill,spell,teach,play,summary; הושלמה: true",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
       "pass": true
     },
     {

@@ -399,3 +399,16 @@ html[data-niqqud] body { line-height: 1.6; }
 @keyframes arrBounce { 0% { opacity: 0; transform: translateY(0) } 20% { opacity: 1; transform: translateY(-90px) } 45% { transform: translateY(0) } 65% { transform: translateY(-36px) } 85% { transform: translateY(0) } 100% { opacity: 1; transform: translateY(0) } }
 .reduce-motion .arrival-bubble, .reduce-motion .arrival-kosmo, .reduce-motion .arrival-item { opacity: 1; }
 @media (max-width: 480px) { .arrival-kosmo { left: calc(50% + 30px); } .arrival-kosmo svg { width: 96px !important; height: auto; } .arrival-item { left: calc(2% + var(--i) * 17%); } }
+
+/* ---- v2.3: letters and sounds ---- */
+.phonics-word { display: inline-flex; gap: 6px; direction: ltr; }
+.phonics-letter { display: grid; place-items: center; min-width: clamp(44px, 11vw, 62px); height: clamp(54px, 13vw, 72px); padding: 0 4px; border-radius: 16px;
+  border: 3px solid var(--color-ink); background: #fff; font-family: var(--font-en, 'Fredoka'), sans-serif; font-weight: 700; font-size: clamp(1.8rem, 7vw, 2.6rem); color: var(--color-ink); }
+.phonics-letter.is-gap { border-style: dashed; color: #b9b0d6; background: #f6f3ff; }
+.phonics-letter.is-filled { background: #e3fbef; border-color: #1f9d63; color: #1f7a4f; }
+.letter-tile { min-width: clamp(64px, 16vw, 92px); height: clamp(64px, 16vw, 86px); padding: 0 14px; border-radius: 20px; border: 3px solid var(--color-ink); background: #fff;
+  box-shadow: 0 5px 0 var(--color-ink); font-family: var(--font-en, 'Fredoka'), sans-serif; font-weight: 700; font-size: clamp(1.8rem, 7vw, 2.5rem); color: var(--color-primary-dark, #5b3fd6); cursor: pointer; transition: transform .12s; }
+.letter-tile:hover:not(:disabled) { transform: translateY(-3px); }
+.letter-tile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-ink); }
+.letter-tile.is-correct { background: #e3fbef; border-color: #1f9d63; color: #1f7a4f; }
+.letter-tile.is-wrong { background: #fff1d6; border-style: dashed; color: #b07a00; text-decoration: line-through; opacity: .8; }

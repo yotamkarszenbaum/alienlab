@@ -45,7 +45,7 @@ describe('levels — content', () => {
           if (s.type === 'says') used.push(...s.rounds.map((r) => r.wordId));
           if (s.type === 'build') for (const b of s.sentences.filter((b) => inLevel(b.minLevel, level))) used.push(...b.wordIds);
           if (s.type === 'teach') used.push(s.conceptId);
-          if (s.type === 'play') for (const ms of MISSIONS_BY_ID[s.missionId].steps.filter((x) => inLevel(x.minLevel, level))) used.push(...ms.wordIds);
+          if (s.type === 'play') for (const ms of MISSIONS_BY_ID[s.missionId].steps.filter((x) => inRange(x.minLevel, x.maxLevel, level))) used.push(...ms.wordIds);
           for (const w of used) {
             expect(inLevel(WORDS_BY_ID[w].minLevel, level), `${w} at level ${level}`).toBe(true);
             expect(seen.has(w), `${w} used in ${s.id} before discover (level ${level})`).toBe(true);
@@ -60,8 +60,9 @@ describe('levels — content', () => {
     expect(types(1).filter((t) => t === 'says')).toHaveLength(7);
     expect(types(2).includes('says')).toBe(false);
     expect(types(1).includes('build')).toBe(false);
-    expect(types(2).filter((t) => t === 'build')).toHaveLength(2);
-    expect(types(3).filter((t) => t === 'build')).toHaveLength(2);
+    // every station but the first (whose words cannot be combined yet) builds sentences
+    expect(types(2).filter((t) => t === 'build')).toHaveLength(6);
+    expect(types(3).filter((t) => t === 'build')).toHaveLength(6);
     const teach = (l: Level) => UNITS.flatMap((u) => stepsFor(u, l)).filter((s) => s.type === 'teach').map((s) => (s as { conceptId: string }).conceptId);
     const more = ['fish', 'banana', 'shirt', 'pen'];
     expect(teach(1)).toEqual(['dog', 'red', 'big', 'open', ...more]);
@@ -265,7 +266,7 @@ describe('levels — "Kosmo gets confused" (levels 2–3)', () => {
           }
         }
         if (s.type === 'play')
-          for (const ms of MISSIONS_BY_ID[s.missionId].steps.filter((x) => inLevel(x.minLevel, level))) {
+          for (const ms of MISSIONS_BY_ID[s.missionId].steps.filter((x) => inRange(x.minLevel, x.maxLevel, level))) {
             const q = buildMissionQuestion(ms, { variant: 0, taskId: 't' });
             const p = planMissionStep(d, ms.wordIds, q.options, T0);
             for (const w of ms.wordIds) d = p.mode === 'tries' && p.correct ? kosmoUsedRight(d, [w], T0) : kosmoLearns(d, w, ms.answer, 'show', T0).data;

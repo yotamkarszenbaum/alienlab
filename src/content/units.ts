@@ -3,6 +3,7 @@ import { inLevel, inRange } from './levels';
 import { item, items, placed } from './items';
 import { WORDS_BY_ID } from './words';
 import { MORE_MISSIONS, MORE_UNITS } from './stations2';
+import { BUILDS, GRAMMAR_FILLS, PHONICS, PHRASE_MISSIONS, SOUNDS, STORIES } from './levelUps';
 import { COLORS_OPENING, COLORS_REVIEW, EARTH_OPENING, EARTH_REVIEW, LAB_OPENING, LAB_REVIEW } from './mixups';
 
 // ---------------------------------------------------------------------------
@@ -17,7 +18,7 @@ function wordSteps(wordId: string, minLevel?: Level): StepDef[] {
   ];
 }
 
-export const UNITS: UnitDef[] = [
+const BASE_UNITS: UnitDef[] = [
   {
     id: 'earth',
     order: 1,
@@ -284,7 +285,7 @@ export const SENTENCES: SentenceDef[] = [
   },
 ];
 
-export const MISSIONS: MissionDef[] = [
+const BASE_MISSIONS: MissionDef[] = [
   {
     id: 'm-supply',
     unitId: 'earth',
@@ -552,6 +553,35 @@ export const MISSIONS: MissionDef[] = [
   },
   ...MORE_MISSIONS,
 ];
+
+// ---- version 2.3: activities fitted to each age group (see levelUps.ts) ----
+function withLevelUps(u: UnitDef): UnitDef {
+  const steps = [...u.steps];
+  const at = (type: StepDef['type']) => steps.findIndex((s) => s.type === type);
+  const insertAfter = (i: number, ...add: StepDef[]) => steps.splice(i + 1, 0, ...add);
+  if (SOUNDS[u.id]) insertAfter(at('says'), { id: `${u.id}-sounds`, type: 'sounds', maxLevel: 1, rounds: SOUNDS[u.id] });
+  const fillAt = at('fill');
+  if (fillAt >= 0 && GRAMMAR_FILLS[u.id]) {
+    const f = steps[fillAt] as StepDef & { type: 'fill' };
+    steps[fillAt] = { ...f, sentences: [...f.sentences, ...GRAMMAR_FILLS[u.id]] };
+  }
+  if (BUILDS[u.id]) insertAfter(fillAt, BUILDS[u.id]);
+  if (STORIES[u.id]) {
+    const after = Math.max(at('build'), at('fill'));
+    insertAfter(after, { id: `${u.id}-story`, type: 'read', minLevel: 3, ...STORIES[u.id] });
+  }
+  if (PHONICS[u.id]) steps.splice(at('spell'), 0, { id: `${u.id}-phonics`, type: 'phonics', minLevel: 2, rounds: PHONICS[u.id] });
+  return { ...u, steps };
+}
+
+function withPhraseSteps(m: MissionDef): MissionDef {
+  const p = PHRASE_MISSIONS[m.id];
+  if (!p) return m;
+  return { ...m, steps: [...m.steps.map((s) => (p.replaces.includes(s.id) ? { ...s, maxLevel: 2 as const } : s)), ...p.steps] };
+}
+
+export const UNITS: UnitDef[] = BASE_UNITS.map(withLevelUps);
+export const MISSIONS: MissionDef[] = BASE_MISSIONS.map(withPhraseSteps);
 
 export const UNITS_BY_ID: Record<string, UnitDef> = Object.fromEntries(UNITS.map((u) => [u.id, u]));
 export const MISSIONS_BY_ID: Record<string, MissionDef> = Object.fromEntries(MISSIONS.map((m) => [m.id, m]));

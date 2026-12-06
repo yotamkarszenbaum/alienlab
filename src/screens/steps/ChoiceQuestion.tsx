@@ -152,7 +152,7 @@ export function ChoiceQuestion({
       : mode === 'read'
         ? 'לחצו על התשובה הנכונה'
         : mode === 'picture_to_word'
-          ? 'לחצו על השם של זה באנגלית'
+          ? 'הקשיבו לכל מילה, ולחצו על השם של זה באנגלית'
           : layout === 'scene'
             ? audioOnly
               ? 'הקשיבו, ואז מצאו את זה בחדר ולחצו עליו'

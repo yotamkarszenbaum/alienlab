@@ -18,6 +18,7 @@ import { MAX_REMINDERS, ReminderStep } from './steps/ReminderStep';
 import { dueWords } from '../engine/session';
 import { needsArrival } from '../engine/map';
 import { ArrivalScene } from '../components/ArrivalScene';
+import { PhonicsStep, SoundsStep } from './steps/SoundSteps';
 
 export function UnitScreen({ unitId }: { unitId: string }) {
   const { data, update } = useGame();
@@ -97,6 +98,12 @@ export function UnitScreen({ unitId }: { unitId: string }) {
           }}
         />
       );
+      break;
+    case 'sounds':
+      body = <SoundsStep key={step.id} stepId={step.id} rounds={step.rounds} onDone={next} />;
+      break;
+    case 'phonics':
+      body = <PhonicsStep key={step.id} stepId={step.id} rounds={step.rounds} onDone={next} />;
       break;
     case 'says':
       body = <SaysStep key={step.id} stepId={step.id} scene={step.scene} rounds={step.rounds} onDone={next} />;

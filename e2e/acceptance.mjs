@@ -224,12 +224,25 @@ function helpers(page) {
       else if (type === 'says' || type === 'read') await answerQuestions();
       else if (type === 'fill') await doFill();
       else if (type === 'mixup') await doMixup();
+      else if (type === 'sounds' || type === 'phonics') await doSoundRounds();
       else if (type === 'play') await doMission();
       else if (type === 'reminder') await doReminder();
       else if (type === 'summary') return;
     }
   }
-  return { click, save, stepId, stepType, text, exists, overflowX, answerQuestions, doTeach, doMission, missionStep, doReminder, doBuild, doSpell, doFill, doMixup, playUnit };
+  // v2.3: sound games (pictures) and letters rounds (letter tiles)
+  const doSoundRounds = async () => {
+    const sid = await stepId();
+    for (let i = 0; i < 12 && (await stepId()) === sid; i++) {
+      const opt = (await exists('[data-testid=phonics-option]')) ? '[data-testid=phonics-option]' : '[data-testid=sound-round] [data-testid=options] .option';
+      const wrong = page.locator(`${opt}[data-correct=false]:not([disabled])`);
+      if (i === 0 && (await wrong.count())) await click(`${opt}[data-correct=false]:not([disabled])`, 300);
+      await click(`${opt}[data-correct=true]`, 300);
+      await click('[data-testid=next-btn]');
+    }
+  };
+
+  return { doSoundRounds, click, save, stepId, stepType, text, exists, overflowX, answerQuestions, doTeach, doMission, missionStep, doReminder, doBuild, doSpell, doFill, doMixup, playUnit };
 }
 
 /** Text without niqqud (the game shows vowel marks; the checks compare letters). */
@@ -441,6 +454,27 @@ const saysAttempt = (await h.save()).attempts.filter((a) => a.taskId.startsWith(
 await h.click('[data-testid=next-btn]');
 await h.answerQuestions();
 note('"קוסמו אומר" (גילי 6–7)', `פריטים בסצנה: ${sceneItems}; אחרי טעות הוצג רמז: ${saysHint}; נרשם: ${saysAttempt.join(', ')}`, sceneItems === 5 && saysHint && saysAttempt.includes('ball:wrong') && saysAttempt.includes('ball:correct'));
+
+// ---- v2.3: sound game (level 1): listening only — rhymes and "starts like"
+await page.waitForSelector('[data-testid=sounds-step]');
+const sound1 = {
+  kind: await page.getAttribute('[data-testid=sound-round]', 'data-kind'),
+  pics: await page.locator('[data-testid=sound-round] [data-testid=options] .option').count(),
+  speakers: await page.locator('[data-testid=sound-round] [data-testid=options] button:not(.option)').count(),
+};
+await h.click('[data-testid=sound-round] .option[data-correct=false]', 300);
+const soundWrong = plain(await h.text('[data-testid=alien-line]'));
+await page.screenshot({ path: SHOTS + 'd07c-sounds.png', fullPage: true });
+await h.click('[data-testid=sound-round] .option[data-correct=true]', 300);
+const soundRight = plain(await h.text('[data-testid=alien-line]'));
+await h.click('[data-testid=next-btn]');
+await h.doSoundRounds();
+const soundAttempts = (await h.save()).attempts.filter((a) => a.taskId.includes('sounds')).length;
+note(
+  'משחק צלילים (גילי 6–7): חרוזים וצליל ראשון, בלי קריאה',
+  `סוג הסבב הראשון: ${sound1.kind}; תמונות: ${sound1.pics}, כפתורי השמעה: ${sound1.speakers}; אחרי טעות: "${soundWrong.slice(0, 50)}…"; אחרי תשובה נכונה: "${soundRight.slice(0, 60)}…"; נרשם בנתוני המילים: ${soundAttempts}`,
+  sound1.kind === 'rhyme' && sound1.pics === 3 && sound1.speakers === 3 && soundWrong.includes('הקשיבו שוב') && soundRight.includes('-AT') && soundAttempts === 0,
+);
 
 // ---- Teach DOG: partial understanding for nouns
 await page.waitForSelector('[data-testid=teach-step]');
@@ -821,6 +855,7 @@ let l2Spell = [];
 let l2Example = '';
 let l2Kosmo = '';
 let l2Review = false;
+const l2Phonics = {};
 await h.playUnit({
   'car-discover': async () => {
     l2Example = (await h.exists('[data-testid=discover-example]')) ? await h.text('[data-testid=discover-example]') : '';
@@ -840,6 +875,18 @@ await h.playUnit({
     const s1 = await h.save();
     l2Fill = { tip, catWrong: s0.learning.cat.wrong, filled: s1.attempts.filter((a) => a.taskType === 'fill_blank' && a.completed).map((a) => a.wordId) };
   },
+  'earth-phonics': async () => {
+    l2Phonics.word = await page.getAttribute('[data-testid=phonics-round]', 'data-word');
+    l2Phonics.gap = (await h.text('[data-testid=phonics-word]')).replace(/\s/g, '');
+    await page.screenshot({ path: SHOTS + 'd23c-phonics.png', fullPage: true });
+    await h.click('[data-testid=phonics-option][data-correct=false]', 300);
+    l2Phonics.wrong = plain(await h.text('[data-testid=alien-line]'));
+    await h.click('[data-testid=phonics-option][data-correct=true]', 300);
+    l2Phonics.right = plain(await h.text('[data-testid=alien-line]'));
+    l2Phonics.filled = (await h.text('[data-testid=phonics-word]')).replace(/\s/g, '');
+    await h.click('[data-testid=next-btn]');
+    await h.doSoundRounds();
+  },
   'earth-spell': async () => {
     for (let g = 0; g < 4; g++) {
       if (!(await h.exists('[data-testid=spell-word]'))) break;
@@ -851,6 +898,7 @@ await h.playUnit({
   },
 });
 note('רמה 2: השלמת משפט ממאגר מילים', `אחרי בחירה שגויה הוצג טיפ: "${l2Fill?.tip.replace(/\s+/g, ' ')}"; נרשמה טעות ל-CAT: ${l2Fill?.catWrong}; הושלמו: ${l2Fill?.filled.join(', ')}`, !!l2Fill && l2Fill.tip.length > 0 && l2Fill.catWrong >= 1 && l2Fill.filled.includes('cat') && l2Fill.filled.includes('hat'));
+note('רמה 2: אותיות וצלילים (משפחות מילים)', `מילה: ${l2Phonics.word}, מוצגת כ-${l2Phonics.gap}; אחרי אות שגויה: "${(l2Phonics.wrong ?? '').slice(0, 50)}…"; אחרי האות הנכונה: ${l2Phonics.filled}, "${(l2Phonics.right ?? '').slice(0, 60)}…"`, l2Phonics.word === 'CAT' && l2Phonics.gap === '_AT' && l2Phonics.filled === 'CAT' && l2Phonics.wrong.includes('הקשיבו שוב') && l2Phonics.right.includes('HAT'));
 note('רמה 2: איות מילים קצרות (CVC)', `מילים לאיות: ${l2Spell.join(', ')}; קוסמו כתב קודם: "${l2Kosmo.replace(/\s+/g, ' ').trim()}"`, l2Spell[0] === 'cat' && l2Kosmo.includes('KAT'));
 note('רמה 2: מילה חדשה במשפט, וסבב "קוסמו מתבלבל" באמצע התחנה', `משפט לדוגמה ב-CAR: "${l2Example.replace(/\s+/g, ' ').trim()}"; סבב קוסמו במקום תרגול מעורב: ${l2Review}`, l2Example.includes('I HAVE A RED CAR') && l2Review);
 const sL2 = await h.save();
@@ -1397,6 +1445,11 @@ async function playNewStations(level, ids) {
             seen.push('teach-shot');
             await p.screenshot({ path: SHOTS + `d40-${id}-L${level}-teach.png`, fullPage: true });
           }
+          if (['sounds', 'phonics', 'read', 'build'].includes(type) && !seen.includes(`${type}-shot`)) {
+            seen.push(`${type}-shot`);
+            await sleep(400);
+            await p.screenshot({ path: SHOTS + `d43-${id}-L${level}-${type}.png`, fullPage: true });
+          }
           if (type === 'play' && !seen.includes('play-shot')) {
             seen.push('play-shot');
             await p.screenshot({ path: SHOTS + `d41-${id}-L${level}-mission.png`, fullPage: true });
@@ -1427,10 +1480,10 @@ async function playNewStations(level, ids) {
 }
 const newL1 = await playNewStations(1, ['animals', 'food', 'clothes', 'school']);
 for (const [id, r] of Object.entries(newL1))
-  note(`תחנה חדשה "${id}" ברמה 1 מההתחלה עד הסוף`, `רקע: ${r.scene}; סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && r.scene === id && /teach/.test(r.types) && /play/.test(r.types) && /says/.test(r.types));
+  note(`תחנה חדשה "${id}" ברמה 1 מההתחלה עד הסוף`, `רקע: ${r.scene}; סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && r.scene === id && /teach/.test(r.types) && /play/.test(r.types) && /says/.test(r.types) && /sounds/.test(r.types) && !/phonics|spell|read/.test(r.types));
 const newL3 = await playNewStations(3, ['animals', 'food', 'clothes', 'school']);
 for (const [id, r] of Object.entries(newL3))
-  note(`תחנה חדשה "${id}" ברמה 3 מההתחלה עד הסוף`, `סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && ['mixup', 'spell', 'fill', 'teach', 'play'].every((t) => r.types.includes(t)));
+  note(`תחנה חדשה "${id}" ברמה 3 מההתחלה עד הסוף`, `סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && ['mixup', 'spell', 'fill', 'teach', 'play', 'phonics', 'read', 'build'].every((t) => r.types.includes(t)) && !r.types.includes('sounds'));
 
 // =========================================================================
 // Version 2.1: Kosmo's spaceship, the sticker album and the mini-games
