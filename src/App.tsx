@@ -15,6 +15,7 @@ import { initSpeech, stopSpeech } from './audio/speech';
 import { CelebrationLayer } from './components/Celebrate';
 import { SceneBackdrop, sceneFor } from './components/Scenes';
 import { installAudioUnlock } from './audio/unlock';
+import { ArtDefs } from './components/ArtDefs';
 
 function Shell() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
@@ -100,6 +101,7 @@ function Shell() {
 
   return (
     <NavCtx.Provider value={nav}>
+      <ArtDefs />
       <ErrorBoundary resetKey={key} onReset={() => setScreen({ name: 'lab' })}>
         {screen.name !== 'parents' && <SceneBackdrop scene={sceneFor('unitId' in screen ? screen.unitId : undefined)} />}
         <div key={key} className="app-layer screen-in min-h-dvh" data-screen={screen.name}>

@@ -33,6 +33,11 @@ function helpers(page) {
   const click = async (sel, wait = W) => {
     await page.locator(sel).first().click();
     await sleep(wait);
+    // v2.2: the first visit to a station opens with Kosmo landing there
+    if (/station-(?!practice)/.test(sel) && (await page.locator('[data-testid=arrival-scene]').count())) {
+      await page.locator('[data-testid=arrival-go]').click();
+      await sleep(wait);
+    }
   };
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('alienlab:save') || 'null'));
   const stepId = () => page.getAttribute('[data-testid=unit-screen]', 'data-step');
@@ -210,7 +215,8 @@ function helpers(page) {
         await hooks[id]();
         continue;
       }
-      if (type === 'discover') await click('[data-testid=next-btn]');
+      if (type === 'arrival') await click('[data-testid=arrival-go]');
+      else if (type === 'discover') await click('[data-testid=next-btn]');
       else if (type === 'practice' || type === 'sentence') await answerQuestions();
       else if (type === 'teach') await doTeach();
       else if (type === 'spell') await doSpell();
@@ -295,8 +301,30 @@ await h.click('[data-testid=station-colors]');
 const lockedLine = await h.text('[data-testid=alien-line]');
 note('ניסיון לגשת ליחידה נעולה', `נשאר במעבדה והחייזר אומר: "${lockedLine.slice(0, 60)}…"`, lockedLine.includes('נעולה') && (await h.exists('[data-testid=lab-screen]')));
 
+// ---- v2.2: the galaxy map, and Kosmo landing in a station on the first visit
+const mapInfo = {
+  planets: await page.locator('[data-testid=galaxy-map] .planet-btn').count(),
+  ship: await page.getAttribute('[data-testid=map-ship]', 'data-at'),
+  music: await page.evaluate(() => document.documentElement.dataset.music),
+};
+await page.locator('[data-testid=station-earth]').click();
+await sleep(2700);
+const arrival = {
+  shown: await h.exists('[data-testid=arrival-scene]'),
+  line: plain(await page.locator('[data-testid=arrival-line]').innerText().catch(() => '')),
+  music: await page.evaluate(() => document.documentElement.dataset.music),
+};
+await page.screenshot({ path: SHOTS + 'd03b-arrival.png' });
+await page.locator('[data-testid=arrival-go]').click();
+await sleep(W);
+const afterArrival = await h.stepType();
+note(
+  'מפת הגלקסיה וסצנת הנחיתה',
+  `כוכבי לכת במפה: ${mapInfo.planets}; החללית ליד: ${mapInfo.ship}; נחיתה בכניסה הראשונה: ${arrival.shown} ("${arrival.line.slice(0, 40)}…"); אחרי "יוצאים לדרך!": ${afterArrival}; מוזיקה: ${mapInfo.music} → ${arrival.music}`,
+  mapInfo.planets === 7 && mapInfo.ship === 'earth' && arrival.shown && arrival.line.includes('כדור הארץ') && afterArrival === 'discover' && mapInfo.music === 'space' && arrival.music === 'earth',
+);
+
 // ---- Test 2: Hebrew + RTL
-await h.click('[data-testid=station-earth]');
 const dirInfo = await page.evaluate(() => {
   const en = document.querySelector('[data-testid=alien-line] bdi.en');
   return { dir: document.documentElement.dir, lang: document.documentElement.lang, enDir: en ? getComputedStyle(en).direction : null, line: document.querySelector('[data-testid=alien-line]')?.textContent.replace(/[\u0591-\u05C7]/g, '') };
@@ -446,8 +474,39 @@ await page.screenshot({ path: SHOTS + 'd09-summary.png', fullPage: true });
 const unlockedShown = await h.exists('[data-testid=unlocked-next]');
 note('סיכום יחידה מציג תחנה חדשה שנפתחה', `"תחנה חדשה נפתחה": ${unlockedShown}`, unlockedShown);
 
+// ---- v2.2: back on the map, the ship flies from the finished station to the next planet
+await h.click('[data-testid=back-to-lab]', 0);
+await sleep(1700);
+const midFlight = await page.getAttribute('[data-testid=galaxy-map]', 'data-flying');
+await page.locator('[data-testid=galaxy-map]').scrollIntoViewIfNeeded();
+await page.screenshot({ path: SHOTS + 'd09b-map-flight.png' });
+await sleep(2000);
+const flight = {
+  at: await page.getAttribute('[data-testid=map-ship]', 'data-at'),
+  arrivedMark: await h.exists('[data-testid=station-colors] [data-testid=map-arrived]'),
+  legsDone: await page.locator('[data-testid=galaxy-map] svg:first-of-type [data-leg=done]').count(),
+  saved: (await h.save()).game.mapShipAt,
+};
+await page.screenshot({ path: SHOTS + 'd09c-map-arrived.png' });
+note('החללית טסה לכוכב הבא', `באמצע הטיסה: ${midFlight}; החללית ליד: ${flight.at}; סימון "כוכב חדש" על צבעים וגדלים: ${flight.arrivedMark}; קטעי מסלול שהושלמו: ${flight.legsDone}; נשמר: ${flight.saved}`, midFlight === 'true' && flight.at === 'colors' && flight.arrivedMark && flight.legsDone === 1 && flight.saved === 'colors');
+const colorsArrival = await (async () => {
+  await page.locator('[data-testid=station-colors]').click();
+  await sleep(W);
+  const shown = await h.exists('[data-testid=arrival-scene][data-unit=colors]');
+  await page.locator('[data-testid=arrival-go]').click();
+  await sleep(W);
+  await page.locator('[data-testid=home-btn]').first().click();
+  await sleep(W);
+  await page.locator('[data-testid=station-colors]').click();
+  await sleep(W);
+  const again = await h.exists('[data-testid=arrival-scene]');
+  await page.locator('[data-testid=home-btn]').first().click();
+  await sleep(W);
+  return { shown, again };
+})();
+note('סצנת הנחיתה מוצגת פעם אחת', `כניסה ראשונה ל"צבעים וגדלים": ${colorsArrival.shown}; כניסה שנייה: ${colorsArrival.again ? 'שוב נחיתה' : 'ישר למשחק'}`, colorsArrival.shown && !colorsArrival.again);
+
 // ---- Test 15: save & reload
-await h.click('[data-testid=back-to-lab]');
 await page.reload();
 await sleep(600);
 const cont = await h.exists('[data-testid=continue-btn]');

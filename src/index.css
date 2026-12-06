@@ -314,3 +314,88 @@ html[data-niqqud] body { line-height: 1.6; }
 .reward-tile:hover { transform: translateY(-3px); }
 .reward-icon { font-size: 40px; line-height: 1.1; display: inline-block; animation: floaty 3.2s ease-in-out infinite; }
 .reward-badge { position: absolute; z-index: 2; top: 6px; inset-inline-start: 6px; background: #ff7b9c; color: #fff; border: 3px solid #2b2350; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 0 8px; animation: blinkLight 1.4s ease-in-out infinite; }
+
+/* ---- v2.2: the galaxy map (lab) ---- */
+.galaxy { position: relative; width: 100%; aspect-ratio: 360 / 990; border: 3px solid var(--color-ink); border-radius: 28px; overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #3b2f8f 0%, transparent 60%), linear-gradient(170deg, #1b1640 0%, #2a2068 55%, #3a2a80 100%);
+  box-shadow: 0 6px 0 var(--color-ink); }
+.galaxy-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.galaxy-bg:nth-of-type(1) { display: none; }
+.galaxy .twinkle-dot { animation: twinkleDot var(--t, 2.4s) ease-in-out var(--delay, 0s) infinite; transform-box: fill-box; transform-origin: center; }
+.shooting-star { opacity: 0; animation: shoot 7s ease-in 2s infinite; }
+@keyframes shoot { 0%, 86% { opacity: 0; transform: translate(0, 0) } 88% { opacity: .9 } 100% { opacity: 0; transform: translate(260px, 95px) } }
+
+.planet-btn { position: absolute; left: var(--xn); top: var(--yn); width: 140px; translate: -50% -38%;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; cursor: pointer;
+  animation: popIn .5s ease-out both; }
+.planet-body { position: relative; width: 104px; }
+.planet-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 55%, transparent)); transition: transform .2s; }
+.planet-btn:hover .planet-svg, .planet-btn:focus-visible .planet-svg { transform: scale(1.08) rotate(-4deg); }
+.planet-items { position: absolute; top: 2px; inset-inline: 14px; display: flex; justify-content: center; gap: 0; z-index: 1; pointer-events: none; }
+.planet-items > svg { width: 38%; height: auto; margin-inline: -3%; }
+.planet-name { display: flex; align-items: center; gap: 6px; background: #fff; border: 3px solid var(--color-ink); border-radius: 999px; padding: 1px 10px 1px 4px;
+  font-weight: 800; font-size: 16px; line-height: 1.25; box-shadow: 0 3px 0 var(--color-ink); white-space: nowrap; margin-top: -8px; position: relative; z-index: 2; }
+.planet-num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--accent); color: #fff; border: 2px solid var(--color-ink); font-size: 14px; }
+.planet-status { color: #fff; font-weight: 800; font-size: 14px; text-shadow: 0 1px 2px #1b1640, 0 0 6px #1b1640; white-space: nowrap; }
+.planet--locked .planet-body { filter: grayscale(.85) brightness(.75); opacity: .75; }
+.planet--locked .planet-name { opacity: .85; }
+.planet-badge { position: absolute; bottom: 8px; inset-inline-end: 4px; width: 34px; height: 34px; display: grid; place-items: center; font-size: 18px;
+  border-radius: 999px; background: #fff; border: 3px solid var(--color-ink); z-index: 2; }
+.planet-badge--done { background: #5be3a8; font-weight: 900; font-size: 20px; }
+.planet--available .planet-svg, .planet--in_progress .planet-svg { animation: planetBob 3.4s ease-in-out infinite; }
+@keyframes planetBob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+.planet--start .planet-svg, .planet--arrived .planet-svg { filter: drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 22px #ffd23f); }
+.planet-pointer { position: absolute; top: -30px; z-index: 3; white-space: nowrap; border-radius: 999px; background: var(--color-sun, #ffd23f); border: 3px solid var(--color-ink);
+  padding: 0 12px; font-size: 17px; font-weight: 800; box-shadow: 0 4px 0 var(--color-ink); }
+.planet-pointer--new { background: #fff; }
+
+.map-ship { position: absolute; left: var(--xn); top: var(--yn); width: 46px; translate: -50% -50%; rotate: var(--rotn); pointer-events: none; z-index: 4;
+  transition: left var(--flight) ease-in-out, top var(--flight) ease-in-out, rotate .5s ease; }
+.map-rocket { display: block; width: 100%; height: auto; animation: floaty 3s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.map-ship--flying .map-rocket { animation: none; }
+.map-flame { transform-box: fill-box; transform-origin: top center; animation: flame .25s ease-in-out infinite alternate; }
+.map-flame--big { transform: scaleY(1.9); animation: flameBig .18s ease-in-out infinite alternate; }
+@keyframes flame { from { transform: scaleY(.8) } to { transform: scaleY(1.1) } }
+@keyframes flameBig { from { transform: scaleY(1.6) } to { transform: scaleY(2.2) } }
+
+@media (min-width: 640px) {
+  .galaxy { aspect-ratio: 1000 / 600; }
+  .galaxy-bg:nth-of-type(1) { display: block; }
+  .galaxy-bg:nth-of-type(2) { display: none; }
+  .planet-btn { left: var(--xw); top: var(--yw); width: clamp(118px, 16%, 170px); }
+  .planet-body { width: clamp(84px, 11.5vw, 118px); }
+  .planet-name { font-size: clamp(14px, 1.7vw, 18px); }
+  .map-ship { left: var(--xw); top: var(--yw); width: clamp(40px, 5.5vw, 58px); rotate: var(--rotw); }
+}
+
+/* ---- v2.2: arrival scene (first visit to a station) ---- */
+.arrival-bubble { opacity: 0; animation: arrIn .45s ease-out 1.5s forwards; }
+@keyframes arrIn { 0% { opacity: 0; transform: scale(.7) } 70% { opacity: 1; transform: scale(1.04) } 100% { opacity: 1; transform: scale(1) } }
+.arrival-stage { position: relative; height: clamp(280px, 50vh, 420px); overflow: hidden; border-radius: 28px; }
+.arrival-glow { position: absolute; inset-inline: 10%; bottom: 0; height: 40%; border-radius: 50% 50% 0 0;
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 70%); }
+.arrival-ship { position: absolute; left: 50%; bottom: 18px; width: clamp(70px, 9vw, 100px); translate: -50% 0; animation: shipLand 1.3s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes shipLand { 0% { transform: translateY(-420px) rotate(-8deg) } 75% { transform: translateY(6px) rotate(0) } 88% { transform: translateY(-6px) } 100% { transform: translateY(0) } }
+.arrival-puff { position: absolute; left: 50%; bottom: 8px; width: 180px; height: 40px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); opacity: 0; animation: puff .9s ease-out 1.05s both; }
+@keyframes puff { 0% { opacity: 0; transform: scale(.4) } 30% { opacity: 1 } 100% { opacity: 0; transform: scale(1.6) } }
+.arrival-kosmo { position: absolute; left: calc(50% + 56px); bottom: 10px; opacity: 0; animation: kosmoOut .6s cubic-bezier(.3,1.6,.5,1) 1.35s forwards; }
+@keyframes kosmoOut { 0% { opacity: 0; transform: translateX(-60px) scale(.3) } 100% { opacity: 1; transform: translateX(0) scale(1) } }
+.arrival-items { position: absolute; inset: 0; pointer-events: none; }
+.arrival-item { position: absolute; bottom: 22px; width: clamp(64px, 16vw, 110px); left: calc(8% + var(--i) * 14%); opacity: 0; animation-delay: calc(1.7s + var(--i) * .18s); animation-fill-mode: both; animation-duration: 1.1s; }
+.arrival--peek .arrival-item { animation-name: arrPeek; animation-timing-function: cubic-bezier(.3,1.5,.5,1); }
+@keyframes arrPeek { 0% { opacity: 0; transform: translateY(80px) } 100% { opacity: 1; transform: translateY(0) } }
+.arrival--splash .arrival-item { animation-name: arrSplash; }
+@keyframes arrSplash { 0% { opacity: 0; transform: translateY(-260px) scale(.6) } 60% { opacity: 1; transform: translateY(10px) scale(1.15, .85) } 100% { opacity: 1; transform: translateY(0) scale(1) } }
+.arrival--shake .arrival-item { animation-name: arrShake; animation-duration: 1.4s; }
+@keyframes arrShake { 0% { opacity: 0 } 15% { opacity: 1; transform: rotate(0) } 30% { transform: rotate(-9deg) } 45% { transform: rotate(8deg) } 60% { transform: rotate(-6deg) } 75% { transform: rotate(4deg) } 100% { opacity: 1; transform: rotate(0) } }
+.arrival--scatter .arrival-item { left: calc(50% - 30px); animation-name: arrScatter; animation-timing-function: ease-out; }
+@keyframes arrScatter { 0% { opacity: 0; transform: translateX(0) scale(.5) } 25% { opacity: 1 } 100% { opacity: 1; transform: translateX(calc((var(--i) - 1) * 160px - 120px)) translateY(calc(var(--i) * -40px)) scale(1) } }
+.arrival--fall .arrival-item { animation-name: arrFall; animation-timing-function: cubic-bezier(.5,0,.6,1.3); }
+@keyframes arrFall { 0% { opacity: 0; transform: translateY(-300px) rotate(-90deg) } 20% { opacity: 1 } 100% { opacity: 1; transform: translateY(0) rotate(calc(var(--i) * 20deg - 20deg)) } }
+.arrival--blow .arrival-item { bottom: auto; top: calc(14% + var(--i) * 18%); animation-name: arrBlow; animation-duration: 1.6s; animation-timing-function: ease-in-out; }
+@keyframes arrBlow { 0% { opacity: 0; transform: translateX(300px) rotate(30deg) } 30% { opacity: 1 } 100% { opacity: 1; transform: translateX(0) rotate(calc(var(--i) * 12deg - 12deg)) } }
+.arrival--bounce .arrival-item { animation-name: arrBounce; animation-iteration-count: 1; animation-timing-function: ease-out; }
+@keyframes arrBounce { 0% { opacity: 0; transform: translateY(0) } 20% { opacity: 1; transform: translateY(-90px) } 45% { transform: translateY(0) } 65% { transform: translateY(-36px) } 85% { transform: translateY(0) } 100% { opacity: 1; transform: translateY(0) } }
+.reduce-motion .arrival-bubble, .reduce-motion .arrival-kosmo, .reduce-motion .arrival-item { opacity: 1; }
+@media (max-width: 480px) { .arrival-kosmo { left: calc(50% + 30px); } .arrival-kosmo svg { width: 96px !important; height: auto; } .arrival-item { left: calc(2% + var(--i) * 17%); } }

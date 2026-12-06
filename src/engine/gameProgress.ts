@@ -26,6 +26,7 @@ export function emptyGame(): GameProgress {
     workshopParts: [],
     stickersSeen: [],
     minigames: {},
+    arrivalsSeen: [],
   };
 }
 

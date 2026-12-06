@@ -417,6 +417,10 @@ export interface GameProgress {
   stickersSeen: string[];
   /** Mini-games: best result per game (stars 1–3). */
   minigames: { memory?: number; catch?: number };
+  /** Galaxy map: the station Kosmo's ship was parked at when the child last saw the map. */
+  mapShipAt?: string;
+  /** Stations whose arrival scene was already shown. */
+  arrivalsSeen: string[];
   startedAt?: number;
   lastPlayedAt?: number;
 }

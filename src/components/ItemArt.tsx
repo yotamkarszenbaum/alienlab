@@ -367,7 +367,7 @@ export function ItemArt({
     >
       {!composite && <ellipse cx="60" cy="114.5" rx={40 * s} ry={4.5 * s + 1} fill="#2b2350" opacity="0.13" />}
       <g className="item-wiggle">
-        <g transform={`translate(60 114) scale(${s}) translate(-60 -114)`}>
+        <g transform={`translate(60 114) scale(${s}) translate(-60 -114)`} filter="url(#item-shade)">
           <ItemShape item={item} />
         </g>
       </g>

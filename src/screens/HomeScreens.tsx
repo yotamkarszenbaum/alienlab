@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Alien, type AlienMood } from '../components/Alien';
 import { ItemArt } from '../components/ItemArt';
 import { AlienStage, BigButton, Dialog, Page, SoundToggles, TaskLine, TopBar } from '../components/ui';
-import { IconArrowLeft, IconBrain, IconBulb, IconCheck, IconLock, IconParent, IconRefresh, IconSpeaker, IconStar } from '../components/Icons';
+import { IconArrowLeft, IconBrain, IconBulb, IconParent, IconRefresh, IconSpeaker, IconStar } from '../components/Icons';
 import { useGame, now } from '../state/GameContext';
 import { useNav } from '../state/nav';
 import { hasProgress } from '../engine/storage';
-import { UNITS, REWARD_LABELS, unitWordIds } from '../content/units';
+import { UNITS, UNITS_BY_ID, REWARD_LABELS } from '../content/units';
+import { shipFlightFrom, shipStation } from '../engine/map';
 import { LEVELS, LEVELS_BY_ID } from '../content/levels';
-import { hasNewSteps, levelOfGame, setLevel, stepIndexOf, unitStatus, visibleSteps } from '../engine/gameProgress';
+import { levelOfGame, setLevel } from '../engine/gameProgress';
 import type { Level } from '../engine/types';
 import { dueWords, wordsNeedingPractice } from '../engine/session';
 import { kosmoDictionary } from '../engine/kosmo';
@@ -18,6 +19,7 @@ import { gameWords, GAMES_MIN_WORDS } from './GamesScreen';
 import { WORDS } from '../content/words';
 import { item } from '../content/items';
 import { playSfx } from '../audio/sfx';
+import { GalaxyMap } from '../components/GalaxyMap';
 
 // ------------------------------- Home ---------------------------------------
 
@@ -211,14 +213,8 @@ export function IntroScreen() {
 
 // -------------------------------- Lab ---------------------------------------
 
-/** "תפוח, כדור, חתול וכלב" */
-function listHe(items: string[]): string {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} ו${items[items.length - 1]}`;
-}
-
 export function LabScreen({ message }: { message?: string }) {
-  const { data } = useGame();
+  const { data, update } = useGame();
   const { go } = useNav();
   const [lockedMsg, setLockedMsg] = useState<string | null>(message ?? null);
   const t = now();
@@ -229,6 +225,8 @@ export function LabScreen({ message }: { message?: string }) {
   const firstVisit = fresh;
   const level = levelOfGame(data.game);
   const returning = data.game.lastPlayedAt && t - data.game.lastPlayedAt > 12 * 60 * 60 * 1000;
+  // The ship is about to fly on to the next planet (a station was just finished).
+  const [flyingTo] = useState(() => (shipFlightFrom(data.game) ? UNITS_BY_ID[shipStation(data.game)] : null));
 
   let line = 'איזה כיף שחזרתם! נמשיך מאיפה שעצרנו?';
   let mood: AlienMood = 'happy';
@@ -238,6 +236,9 @@ export function LabScreen({ message }: { message?: string }) {
   } else if (due.length) {
     line = returning ? 'ברוכים השבים! שכחתי כמה מילים מאז הפעם הקודמת... תעזרו לי להיזכר?' : 'הממ, שכחתי כמה מילים... תעזרו לי להיזכר?';
     mood = 'thinking';
+  } else if (flyingTo) {
+    line = `קדימה, טסים לכוכב הבא: "${flyingTo.titleHe}"! לחצו עליו כשנגיע.`;
+    mood = 'discovery';
   } else if (fresh) {
     line = 'ברוכים הבאים למעבדה שלי! לחצו על התחנה הראשונה כדי להתחיל.';
     mood = 'curious';
@@ -283,82 +284,19 @@ export function LabScreen({ message }: { message?: string }) {
             </button>
           )}
 
-          <div className="grid sm:grid-cols-3 gap-4" data-testid="stations">
-            {UNITS.map((u) => {
-              const startHere = firstVisit && unitStatus(data.game, u) === 'available' && u.order === 1;
-              const st = unitStatus(data.game, u);
-              const idx = stepIndexOf(data.game, u);
-              const prev = UNITS.find((p) => p.unlocksUnitId === u.id);
-              const words = unitWordIds(u, level);
-              const met = words.filter((w) => data.learning[w]?.introduced).length;
-              const fresh = hasNewSteps(data.game, u);
-              const total = visibleSteps(data.game, u).length;
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  data-testid={`station-${u.id}`}
-                  data-status={st}
-                  aria-label={`${u.titleHe} — ${st === 'locked' ? 'נעול' : st === 'completed' ? 'הושלם' : 'פתוח'}`}
-                  data-start-here={startHere ? 'true' : undefined}
-                  className={`card anim-fade relative text-start p-4 flex flex-col gap-3 transition ${st === 'locked' ? 'opacity-70 grayscale-[.5]' : 'hover:ring-4 hover:ring-primary/30 hover:-translate-y-1'} ${startHere ? 'ring-6 ring-sun anim-glow' : ''} cursor-pointer`}
-                  style={{ borderColor: st === 'locked' ? undefined : u.accent, animationDelay: `${(u.order - 1) * 90}ms` }}
-                  onClick={() => {
-                    if (st === 'locked') {
-                      playSfx('tryAgain');
-                      setLockedMsg(`התחנה "${u.titleHe}" עוד נעולה. היא תיפתח כשנסיים את "${prev?.titleHe ?? ''}".`);
-                      return;
-                    }
-                    go({ name: 'unit', unitId: u.id });
-                  }}
-                >
-                  {startHere && (
-                    <span className="anim-point absolute -top-5 inset-x-0 mx-auto w-fit rounded-full bg-sun border-3 border-ink px-3 py-0.5 text-lg font-extrabold shadow-[0_4px_0_#2b2350]" data-testid="start-here">
-                      👇 מתחילים כאן
-                    </span>
-                  )}
-                  <div className="flex items-end justify-center gap-1 h-[84px] rounded-2xl" style={{ background: `${u.accent}1f` }}>
-                    {u.icon.map((i, k) => (
-                      <ItemArt key={k} item={i} size={70} decorative />
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="grid place-items-center w-9 h-9 rounded-full text-white font-extrabold border-2 border-ink" style={{ background: u.accent }}>
-                      {u.order}
-                    </span>
-                    <span className="text-xl font-extrabold flex-1">{u.titleHe}</span>
-                  </div>
-                  <span className="text-base text-ink-soft">{listHe(words.map((w) => WORDS.find((x) => x.id === w)?.hebrew ?? w))}</span>
-                  <span className="flex items-center gap-2 font-bold">
-                    {st === 'locked' && (
-                      <>
-                        <IconLock size={22} /> נעול — ייפתח אחרי "{prev?.titleHe}"
-                      </>
-                    )}
-                    {st === 'available' && (
-                      <span className="rounded-full bg-sun border-2 border-ink px-3 py-0.5">
-                        <IconStar size={16} className="inline -mt-1" /> פתוח! בואו נתחיל
-                      </span>
-                    )}
-                    {st === 'in_progress' && (
-                      <span>
-                        בתהליך: שלב {idx + 1} מתוך {total} · {met}/{words.length} מילים
-                      </span>
-                    )}
-                    {st === 'completed' && !fresh && (
-                      <span className="text-good flex items-center gap-1">
-                        <IconCheck size={22} /> הושלם! אפשר לבקר שוב
-                      </span>
-                    )}
-                    {st === 'completed' && fresh && (
-                      <span className="rounded-full bg-sun border-2 border-ink px-3 py-0.5" data-testid={`new-words-${u.id}`}>
-                        ✨ יש כאן פעילויות חדשות!
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+          <div data-testid="stations">
+            <GalaxyMap
+              data={data}
+              firstVisit={firstVisit}
+              reduceMotion={data.settings.reducedMotion}
+              onOpen={(u) => go({ name: 'unit', unitId: u.id })}
+              onLocked={(u) => {
+                playSfx('tryAgain');
+                const prev = UNITS.find((p) => p.unlocksUnitId === u.id);
+                setLockedMsg(`התחנה "${u.titleHe}" עוד נעולה. היא תיפתח כשנסיים את "${prev?.titleHe ?? ''}".`);
+              }}
+              onArrive={(unitId) => update((d) => ({ ...d, game: { ...d.game, mapShipAt: unitId } }))}
+            />
           </div>
 
           {data.game.completedUnits.length > 0 && (

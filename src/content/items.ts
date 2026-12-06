@@ -164,7 +164,7 @@ export function adjectiveHe(dim: 'color' | 'size' | 'state' | 'count' | 'pos', v
  * Every renderable item combination that the generators may use.
  * Colours are limited per kind so pictures stay plausible for children.
  */
-const KIND_COLORS: Record<Kind, ColorName[]> = {
+export const KIND_COLORS: Record<Kind, ColorName[]> = {
   apple: ['red', 'green', 'yellow'],
   ball: ['red', 'blue', 'yellow', 'green', 'purple', 'orange'],
   cat: ['orange', 'gray', 'white', 'black'],

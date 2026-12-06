@@ -157,6 +157,11 @@ function normGame(x: unknown): GameProgress {
     workshopParts: strArr(x.workshopParts),
     stickersSeen: strArr(x.stickersSeen),
     minigames: normMinigames(x.minigames),
+    mapShipAt: typeof x.mapShipAt === 'string' && UNITS_BY_ID[x.mapShipAt] ? x.mapShipAt : undefined,
+    // Saves from before 2.2: every station the child already entered counts as visited.
+    arrivalsSeen: Array.isArray(x.arrivalsSeen)
+      ? strArr(x.arrivalsSeen).filter((id) => UNITS_BY_ID[id])
+      : [...new Set([...Object.keys(doneSteps).filter((k) => doneSteps[k].length > 0), ...strArr(x.completedUnits)])].filter((id) => UNITS_BY_ID[id]),
     startedAt: optNum(x.startedAt),
     lastPlayedAt: optNum(x.lastPlayedAt),
   };

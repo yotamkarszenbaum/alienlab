@@ -2,7 +2,8 @@
 // the lab and menus, a park for "things on Earth", a paint studio for colours,
 // the space lab for the door station...). Drawn in SVG, pastel and low-contrast
 // so cards stay easy to read; gentle motion stops with "reduce motion".
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { setMusicScene } from '../audio/sfx';
 
 export type SceneId = 'space' | 'earth' | 'colors' | 'lab' | 'animals' | 'food' | 'clothes' | 'school';
 
@@ -422,6 +423,7 @@ export function sceneFor(unitId?: string): SceneId {
 
 export function SceneBackdrop({ scene }: { scene: SceneId }) {
   const Art = SCENES[scene];
+  useEffect(() => setMusicScene(scene), [scene]);
   return (
     <div className="scene" aria-hidden data-scene={scene}>
       <Art />
