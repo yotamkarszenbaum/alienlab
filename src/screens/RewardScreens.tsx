@@ -26,7 +26,7 @@ export function ShipScreen() {
     ? 'החללית מוכנה! כל חלק בה הגיע מתחנה שסיימנו יחד. בואו נמריא!'
     : parts.size === 0
       ? 'זו החללית שלי, אבל עוד אין לה חלקים. כל תחנה שנסיים תוסיף לה חלק!'
-      : `יש כבר ${parts.size} חלקים מתוך 7! החלק הבא, ${next?.labelHe}, יגיע כשנסיים את "${UNITS_BY_ID[next!.unitId].titleHe}".`;
+      : `יש כבר ${parts.size} חלקים מתוך ${SHIP_PARTS.length}! החלק הבא, ${next?.labelHe}, יגיע כשנסיים את "${UNITS_BY_ID[next!.unitId].titleHe}".`;
   return (
     <>
       <TopBar onHome={() => go({ name: 'lab' })} title="החללית" />

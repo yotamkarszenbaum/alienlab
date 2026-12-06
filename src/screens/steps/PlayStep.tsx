@@ -24,7 +24,7 @@ import { useGame, now } from '../../state/GameContext';
 import { playSfx } from '../../audio/sfx';
 import { ChoiceQuestion } from './ChoiceQuestion';
 import { SpaceShip } from '../../components/SpaceShip';
-import { partForUnit, shipParts } from '../../engine/rewards';
+import { partForUnit, SHIP_PARTS, shipParts } from '../../engine/rewards';
 import { useNav } from '../../state/nav';
 
 const SCENE_TITLE: Record<MissionDef['scene'], string> = {
@@ -35,6 +35,9 @@ const SCENE_TITLE: Record<MissionDef['scene'], string> = {
   picnic: 'סל הפיקניק בחלל',
   suitcase: 'המזוודה של קוסמו',
   schoolbag: 'התיק של קוסמו',
+  toyshop: 'המדפים של חנות הצעצועים',
+  robotfriend: 'החבר הרובוט של קוסמו',
+  room: 'החדר של קוסמו',
 };
 
 export function MissionScene({ m, steps, doneCount, finished = false, solo }: { m: MissionDef; steps: MissionStepDef[]; doneCount: number; finished?: boolean; solo?: number }) {
@@ -216,6 +219,9 @@ const FAIL_HE: Record<MissionDef['scene'], string> = {
   picnic: 'סל הפיקניק לא מקבל את זה — זה לא מה שביקשו! 🧺🚫',
   suitcase: 'המזוודה לא נסגרת — זה לא הבגד שביקשו! 🧳🚫',
   schoolbag: 'התיק לא נסגר — זה לא מה שצריך לבית הספר! 🎒🚫',
+  toyshop: 'אין לזה מקום על המדף — זה לא הצעצוע שביקשו! 🧸🚫',
+  robotfriend: 'החלק הזה לא מתחבר לרובוט — זה לא מה שביקשו! 🤖🚫',
+  room: 'זה לא נכנס לחדר — זה לא מה שביקשו! 🛏️🚫',
 };
 
 function askLineFor(plan: MissionPlan, step: MissionStepDef, afterWrong: boolean): string {
@@ -486,7 +492,7 @@ export function SummaryStep({ unit, onFinish, onNextUnit }: { unit: UnitDef; onF
           <SpaceShip parts={partsNow} size={110} />
           <div className="flex-1 min-w-[180px]">
             <p className="text-xl font-extrabold">🚀 חלק חדש לחללית של קוסמו: {part.labelHe}!</p>
-            <p className="text-base">יש כבר {partsNow.size} חלקים מתוך 7.</p>
+            <p className="text-base">יש כבר {partsNow.size} חלקים מתוך {SHIP_PARTS.length}.</p>
           </div>
           <BigButton variant="soft" onClick={() => go({ name: 'ship' })} testId="see-ship-btn">
             לראות את החללית

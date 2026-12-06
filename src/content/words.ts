@@ -3,6 +3,7 @@ import { catalog, item, items, placed, placedCatalog } from './items';
 import type { Level } from '../engine/types';
 import { inLevel } from './levels';
 import { MORE_WORDS } from './stations2';
+import { MORE_WORDS_3 } from './stations3';
 
 // ---------------------------------------------------------------------------
 // Central word list. To add or change a word, edit only this file (and add
@@ -585,6 +586,7 @@ export const WORDS: WordDef[] = [
     discoverLineHe: 'המפתח מסתתר בפנים, בתוך הקופסה. בתוך באנגלית: IN.',
   },
   ...MORE_WORDS,
+  ...MORE_WORDS_3,
 ];
 
 export const WORDS_BY_ID: Record<string, WordDef> = Object.fromEntries(WORDS.map((w) => [w.id, w]));

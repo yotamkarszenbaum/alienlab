@@ -13,7 +13,7 @@ import {
   understandingOf,
 } from '../src/engine/alienMind';
 import { item, itemId, items, parseItemId, placed, describeItemHe } from '../src/content/items';
-import { getWord } from '../src/content/words';
+import { getWord, WORDS } from '../src/content/words';
 
 const RED = getWord('red');
 const BIG = getWord('big');
@@ -121,7 +121,7 @@ describe('alien mind — other concept types', () => {
   });
 
   it('every generated scene has exactly one item matching the alien guess', () => {
-    for (const w of [RED, BIG, DOG, OPEN, getWord('green'), getWord('close'), getWord('under'), ...['fish', 'banana', 'shirt', 'pen'].map(getWord)]) {
+    for (const w of [RED, BIG, DOG, OPEN, getWord('green'), getWord('close'), getWord('under'), ...['fish', 'banana', 'shirt', 'pen', 'kite', 'hand', 'bed'].map(getWord)]) {
       for (const ex of w.teach!.pool.filter((i) => hasFeature(i, w.target))) {
         const k = teachExample(emptyConcept(w.id), w.target, ex, 1).knowledge;
         const g = sharedFeatures([ex])[0];
@@ -137,7 +137,7 @@ describe('alien mind — other concept types', () => {
 
 describe('alien mind — test scenes never run out', () => {
   it('after every fitting teach picture was shown, the test still has a picture that fits', () => {
-    const teachable = ['red', 'green', 'dog', 'big', 'open', 'close', 'under', 'fish', 'banana', 'shirt', 'pen'].map(getWord);
+    const teachable = ['red', 'green', 'dog', 'big', 'open', 'close', 'under', 'fish', 'banana', 'shirt', 'pen', 'kite', 'hand', 'bed'].map(getWord);
     for (const w of teachable) {
       let k = emptyConcept(w.id);
       for (const ex of w.teach!.pool.filter((i) => hasFeature(i, w.target))) k = teachExample(k, w.target, ex, 1).knowledge;
@@ -213,5 +213,24 @@ describe('numbers and positions (level 3)', () => {
     expect(hasFeature(items(2, 'ball', 'red'), TWO.target)).toBe(true);
     expect(hasFeature(items(3, 'ball', 'red'), TWO.target)).toBe(false);
     expect(hasFeature(item('ball', 'red'), TWO.target)).toBe(false);
+  });
+});
+
+describe('alien mind — things that always have the same colour (v2.4)', () => {
+  it('a hand is always skin-coloured, so Kosmo can still fully understand HAND', () => {
+    const HAND = getWord('hand');
+    let k = emptyConcept('hand');
+    k = teachExample(k, HAND.target, item('hand', 'orange', 'big'), 1).knowledge;
+    expect(snapshot(HAND.target, k).understanding).not.toBe('understood');
+    k = teachExample(k, HAND.target, item('hand', 'orange', 'small'), 2).knowledge;
+    expect(snapshot(HAND.target, k).understanding).toBe('understood');
+    expect(snapshot(HAND.target, k).shared).toEqual([HAND.target]);
+  });
+  it('every teach concept can be fully understood from its own teach pictures', () => {
+    for (const w of WORDS.filter((x) => x.teach && x.target.dim === 'kind')) {
+      let k = emptyConcept(w.id);
+      for (const ex of w.teach!.pool.filter((i) => hasFeature(i, w.target))) k = teachExample(k, w.target, ex, 1).knowledge;
+      expect(snapshot(w.target, k).understanding, w.id).toBe('understood');
+    }
   });
 });

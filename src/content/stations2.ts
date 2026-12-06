@@ -29,7 +29,7 @@ type NounSpec = {
   explain?: string;
 };
 
-function noun(n: NounSpec): WordDef {
+export function noun(n: NounSpec): WordDef {
   // One-colour things vary by size; the small one is kept back for memory missions (a new picture).
   const pos = n.colors.length > 1 ? n.colors.map((c) => item(n.id, c)) : [item(n.id, n.colors[0]), item(n.id, n.colors[0], 'big')];
   return {
@@ -284,14 +284,14 @@ const EN: Record<string, string> = Object.fromEntries(
 // ------------------------- Kosmo's mix-up rounds ----------------------------
 
 /** One "Kosmo describes the picture" round. `others` = the wrong choices (never Kosmo's look-alike). */
-function round(id: string, picture: ItemSpec, sentence: string, focus: string, others: string[], hebrew: string, tipHe: string, lv: { minLevel?: Level; maxLevel?: Level } = {}): MixupRoundDef {
+export function round(id: string, picture: ItemSpec, sentence: string, focus: string, others: string[], hebrew: string, tipHe: string, lv: { minLevel?: Level; maxLevel?: Level } = {}): MixupRoundDef {
   const tokens = sentence.split(' ');
   const right = EN[focus];
   return { id, ...lv, picture, tokens, focusAt: tokens.indexOf(right), focus, choices: [right, ...others], hebrew, tipHe, wordIds: [focus] };
 }
-const L2 = { maxLevel: 2 as Level };
-const L3 = { minLevel: 3 as Level };
-const AT2 = { minLevel: 2 as Level };
+export const L2 = { maxLevel: 2 as Level };
+export const L3 = { minLevel: 3 as Level };
+export const AT2 = { minLevel: 2 as Level };
 
 const ANIMALS_OPENING: MixupRoundDef[] = [
   round('a2-1', item('fish', 'orange'), 'I SEE A FISH', 'fish', ['BIRD', 'COW'], 'אני רואה דג.', 'איזו חיה שוחה במים?', L2),
@@ -480,7 +480,7 @@ function wordSteps(wordId: string, minLevel?: Level): StepDef[] {
   ];
 }
 
-type StationSpec = {
+export type StationSpec = {
   id: string;
   order: number;
   titleHe: string;
@@ -498,7 +498,7 @@ type StationSpec = {
   unlocks?: string;
 };
 
-function station(s: StationSpec): UnitDef {
+export function station(s: StationSpec): UnitDef {
   const [a, b, c, d, e, f, g, h] = s.words;
   return {
     id: s.id,
@@ -645,5 +645,6 @@ export const MORE_UNITS: UnitDef[] = [
     spell: [['pen', 'bag'], ['book', 'chair', 'pencil']],
     teach: 'pen',
     mission: 'm-schoolbag',
+    unlocks: 'toys',
   }),
 ];

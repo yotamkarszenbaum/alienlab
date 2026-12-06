@@ -14,7 +14,7 @@ import type { Level } from '../engine/types';
 import { dueWords, wordsNeedingPractice } from '../engine/session';
 import { kosmoDictionary } from '../engine/kosmo';
 import { workshopOpen, WORKSHOP_GOAL, WORKSHOP_MIN_WORDS } from '../engine/workshop';
-import { newStickers, shipParts, stickerCounts } from '../engine/rewards';
+import { newStickers, SHIP_PARTS, shipParts, stickerCounts } from '../engine/rewards';
 import { gameWords, GAMES_MIN_WORDS } from './GamesScreen';
 import { WORDS } from '../content/words';
 import { item } from '../content/items';
@@ -323,7 +323,7 @@ export function LabScreen({ message }: { message?: string }) {
                 🚀
               </span>
               <span className="font-extrabold">החללית של קוסמו</span>
-              <span className="text-sm font-bold text-ink-soft">{shipParts(data).size}/7 חלקים</span>
+              <span className="text-sm font-bold text-ink-soft">{shipParts(data).size}/{SHIP_PARTS.length} חלקים</span>
             </button>
             <button type="button" className="card reward-tile" onClick={() => go({ name: 'album' })} data-testid="album-btn">
               {newStickers(data).length > 0 && (

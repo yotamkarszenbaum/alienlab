@@ -160,7 +160,7 @@ export function playSfx(name: Sfx) {
 // One short loop per world (0 = rest). Quiet, slow and in a major or gentle
 // minor key, so it stays in the background under Kosmo's voice.
 type Tune = { notes: number[]; ms: number; wave: OscillatorType; bassEvery: number };
-const TUNES: Record<string, Tune> = {
+export const TUNES: Record<string, Tune> = {
   // the lab and menus: the original floating melody
   space: { notes: [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 880, 784, 659, 587], ms: 480, wave: 'sine', bassEvery: 4 },
   // a walk in the park: bouncy C-major
@@ -177,6 +177,12 @@ const TUNES: Record<string, Tune> = {
   clothes: { notes: [392, 494, 587, 784, 587, 494, 440, 523, 659, 880, 659, 523], ms: 380, wave: 'sine', bassEvery: 6 },
   // the classroom: a music box
   school: { notes: [1046, 0, 1175, 1318, 0, 1046, 784, 0, 880, 0, 1046, 988, 0, 880, 0, 0], ms: 420, wave: 'sine', bassEvery: 8 },
+  // the toy shop: a jolly, bouncy tune in C
+  toys: { notes: [784, 659, 784, 0, 880, 784, 659, 0, 523, 587, 659, 784, 659, 0, 523, 0], ms: 340, wave: 'triangle', bassEvery: 4 },
+  // the body: a gentle "head, shoulders" walk in F
+  body: { notes: [698, 0, 784, 880, 0, 784, 698, 0, 587, 0, 698, 659, 0, 587, 0, 0], ms: 440, wave: 'sine', bassEvery: 4 },
+  // the house: a calm lullaby in G
+  house: { notes: [784, 0, 659, 0, 587, 659, 784, 0, 659, 0, 587, 0, 523, 587, 0, 0], ms: 520, wave: 'sine', bassEvery: 8 },
 };
 let tune: Tune = TUNES.space;
 let tuneName = 'space';

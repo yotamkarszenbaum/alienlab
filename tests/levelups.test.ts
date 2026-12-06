@@ -24,7 +24,7 @@ function rime(en: string): string {
 }
 
 describe('v2.3 — every station has an activity for each age', () => {
-  it('sound games only at level 1, letters at levels 2–3, a story at level 3 — in all 7 stations', () => {
+  it('sound games only at level 1, letters at levels 2–3, a story at level 3 — in all 10 stations', () => {
     for (const l of LEVELS) {
       const per = types(l);
       expect(per.every((t) => t.includes('sounds')), `sounds at level ${l}`).toBe(l === 1);
@@ -110,7 +110,7 @@ describe('v2.3 — letters and sounds (levels 2–3)', () => {
 
 describe('v2.3 — missions fit the age', () => {
   it('at level 3 the newer stations ask in phrases, not single words', () => {
-    for (const id of ['m-zoo', 'm-picnic', 'm-schoolbag']) {
+    for (const id of ['m-zoo', 'm-picnic', 'm-schoolbag', 'm-toyshop', 'm-robotfriend', 'm-room']) {
       const steps = MISSIONS_BY_ID[id].steps.filter((s) => inRange(s.minLevel, s.maxLevel, 3));
       expect(steps.every((s) => s.promptEn.includes(' ')), id).toBe(true);
     }
@@ -119,14 +119,14 @@ describe('v2.3 — missions fit the age', () => {
     expect(suit.filter((s) => !s.promptEn.includes(' ')).map((s) => s.promptEn).sort()).toEqual(['RAIN', 'SNOW', 'SUN']);
   });
   it('levels 1–2 keep the single words', () => {
-    for (const id of ['m-zoo', 'm-picnic', 'm-suitcase', 'm-schoolbag'])
+    for (const id of ['m-zoo', 'm-picnic', 'm-suitcase', 'm-schoolbag', 'm-toyshop', 'm-robotfriend', 'm-room'])
       for (const l of [1, 2] as Level[]) {
         const steps = MISSIONS_BY_ID[id].steps.filter((s) => inRange(s.minLevel, s.maxLevel, l));
         expect(steps.every((s) => !s.promptEn.includes(' ')), `${id} level ${l}`).toBe(true);
       }
   });
   it('every level-3 mission still covers all the station words', () => {
-    for (const id of ['m-zoo', 'm-picnic', 'm-suitcase', 'm-schoolbag']) {
+    for (const id of ['m-zoo', 'm-picnic', 'm-suitcase', 'm-schoolbag', 'm-toyshop', 'm-robotfriend', 'm-room']) {
       const m = MISSIONS_BY_ID[id];
       const unit = UNITS.find((u) => u.id === m.unitId)!;
       const used = new Set(m.steps.filter((s) => inRange(s.minLevel, s.maxLevel, 3)).flatMap((s) => s.wordIds));

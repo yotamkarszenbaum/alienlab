@@ -21,10 +21,10 @@ function shows(i: import('../src/engine/types').ItemSpec, wordId: string): boole
 const LEVELS: Level[] = [1, 2, 3];
 
 describe('levels — content', () => {
-  it('28 / 42 / 57 words (7 stations: 4 + 2 + 2 new words each from station 4)', () => {
-    expect(wordsForLevel(1)).toHaveLength(28);
-    expect(wordsForLevel(2)).toHaveLength(42);
-    expect(wordsForLevel(3)).toHaveLength(57);
+  it('40 / 60 / 81 words (10 stations: 4 + 2 + 2 new words each from station 4)', () => {
+    expect(wordsForLevel(1)).toHaveLength(40);
+    expect(wordsForLevel(2)).toHaveLength(60);
+    expect(wordsForLevel(3)).toHaveLength(81);
   });
 
   it('no step uses a word before it is introduced at that level', () => {
@@ -57,14 +57,14 @@ describe('levels — content', () => {
 
   it('"Kosmo says" only at level 1, sentence building only at levels 2–3, new teach concepts from level 2', () => {
     const types = (l: Level) => UNITS.flatMap((u) => stepsFor(u, l).map((s) => s.type));
-    expect(types(1).filter((t) => t === 'says')).toHaveLength(7);
+    expect(types(1).filter((t) => t === 'says')).toHaveLength(10);
     expect(types(2).includes('says')).toBe(false);
     expect(types(1).includes('build')).toBe(false);
     // every station but the first (whose words cannot be combined yet) builds sentences
-    expect(types(2).filter((t) => t === 'build')).toHaveLength(6);
-    expect(types(3).filter((t) => t === 'build')).toHaveLength(6);
+    expect(types(2).filter((t) => t === 'build')).toHaveLength(9);
+    expect(types(3).filter((t) => t === 'build')).toHaveLength(9);
     const teach = (l: Level) => UNITS.flatMap((u) => stepsFor(u, l)).filter((s) => s.type === 'teach').map((s) => (s as { conceptId: string }).conceptId);
-    const more = ['fish', 'banana', 'shirt', 'pen'];
+    const more = ['fish', 'banana', 'shirt', 'pen', 'kite', 'hand', 'bed'];
     expect(teach(1)).toEqual(['dog', 'red', 'big', 'open', ...more]);
     expect(teach(2)).toEqual(['dog', 'red', 'big', 'green', 'open', 'close', ...more]);
     expect(teach(3)).toEqual(['dog', 'red', 'big', 'green', 'open', 'under', ...more]);

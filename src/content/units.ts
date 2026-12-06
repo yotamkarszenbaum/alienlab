@@ -3,6 +3,7 @@ import { inLevel, inRange } from './levels';
 import { item, items, placed } from './items';
 import { WORDS_BY_ID } from './words';
 import { MORE_MISSIONS, MORE_UNITS } from './stations2';
+import { MORE_MISSIONS_3, MORE_UNITS_3 } from './stations3';
 import { BUILDS, GRAMMAR_FILLS, PHONICS, PHRASE_MISSIONS, SOUNDS, STORIES } from './levelUps';
 import { COLORS_OPENING, COLORS_REVIEW, EARTH_OPENING, EARTH_REVIEW, LAB_OPENING, LAB_REVIEW } from './mixups';
 
@@ -252,6 +253,7 @@ const BASE_UNITS: UnitDef[] = [
     ],
   },
   ...MORE_UNITS,
+  ...MORE_UNITS_3,
 ];
 
 export const SENTENCES: SentenceDef[] = [
@@ -552,6 +554,7 @@ const BASE_MISSIONS: MissionDef[] = [
     ],
   },
   ...MORE_MISSIONS,
+  ...MORE_MISSIONS_3,
 ];
 
 // ---- version 2.3: activities fitted to each age group (see levelUps.ts) ----

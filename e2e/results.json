@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-06T19:54:12.802Z",
+  "ranAt": "2026-12-06T21:40:00.388Z",
   "results": [
     {
       "id": 1,
@@ -215,7 +215,7 @@
     },
     {
       "name": "מפת הגלקסיה וסצנת הנחיתה",
-      "actual": "כוכבי לכת במפה: 7; החללית ליד: earth; נחיתה בכניסה הראשונה: true (\"נחתנו בכדור הארץ! יש פה המון דברים, ואין…\"); אחרי \"יוצאים לדרך!\": discover; מוזיקה: space → earth",
+      "actual": "כוכבי לכת במפה: 10; החללית ליד: earth; נחיתה בכניסה הראשונה: true (\"נחתנו בכדור הארץ! יש פה המון דברים, ואין…\"); אחרי \"יוצאים לדרך!\": discover; מוזיקה: space → earth",
       "pass": true
     },
     {
@@ -325,12 +325,12 @@
     },
     {
       "name": "ארבע תחנות חדשות ותרגול נוסף לכל תחנה",
-      "actual": "תחנות במעבדה: 7; \"בעלי חיים\" אחרי המעבדה: available, \"אוכל ושתייה\": locked; כפתורי תרגול נוסף: 3; תרגול \"דברים בכדור הארץ\": ball:word_to_picture, apple:picture_to_word; בתחנה החדשה: רקע animals, שלב fish-discover, ציור \"דג כתום\" (10 צורות)",
+      "actual": "תחנות במעבדה: 10; \"בעלי חיים\" אחרי המעבדה: available, \"אוכל ושתייה\": locked; כפתורי תרגול נוסף: 3; תרגול \"דברים בכדור הארץ\": ball:word_to_picture, apple:picture_to_word; בתחנה החדשה: רקע animals, שלב fish-discover, ציור \"דג כתום\" (10 צורות)",
       "pass": true
     },
     {
       "name": "המוח השקוף של קוסמו",
-      "actual": "RED במוח: guess:color:red,cut:kind:apple; בתיקון הוצג שינוי: kind:apple → color:red; שינויים אחרונים במוח: 5; מילים שקוסמו עוד מתבלבל בהן: 12",
+      "actual": "RED במוח: guess:color:red,cut:kind:apple; בתיקון הוצג שינוי: kind:apple → color:red; שינויים אחרונים במוח: 5; מילים שקוסמו עוד מתבלבל בהן: 23",
       "pass": true
     },
     {
@@ -445,7 +445,7 @@
     },
     {
       "name": "אזור הורים ברמה 3",
-      "actual": "עמודת הרכבה ל-cup: \"איית לבד (1)\"; 25מילים שהילד נחשף אליהן (מתוך 57)",
+      "actual": "עמודת הרכבה ל-cup: \"איית לבד (1)\"; 25מילים שהילד נחשף אליהן (מתוך 81)",
       "pass": true
     },
     {
@@ -455,7 +455,7 @@
     },
     {
       "name": "משחק חדש מההתחלה (מסך הפתיחה)",
-      "actual": "כפתור \"משחק חדש\": true; AlienLab v2.3.0; \"ביטול\" שמר 160 ניסיונות; אחרי אישור: מסך בחירת רמה true, ניסיונות שמורים 0; רמה חדשה שנבחרה: 2",
+      "actual": "כפתור \"משחק חדש\": true; AlienLab v2.4.0; \"ביטול\" שמר 160 ניסיונות; אחרי אישור: מסך בחירת רמה true, ניסיונות שמורים 0; רמה חדשה שנבחרה: 2",
       "pass": true
     },
     {
@@ -494,6 +494,36 @@
       "pass": true
     },
     {
+      "name": "תחנה חדשה \"toys\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: toys; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"body\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: body; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"house\" ברמה 1 מההתחלה עד הסוף",
+      "actual": "רקע: house; סוגי שלבים: discover,practice,says,sounds,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"toys\" ברמה 2 מההתחלה עד הסוף",
+      "actual": "רקע: toys; סוגי שלבים: mixup,discover,practice,fill,build,phonics,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"body\" ברמה 2 מההתחלה עד הסוף",
+      "actual": "רקע: body; סוגי שלבים: mixup,discover,practice,fill,build,phonics,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"house\" ברמה 2 מההתחלה עד הסוף",
+      "actual": "רקע: house; סוגי שלבים: mixup,discover,practice,fill,build,phonics,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
       "name": "תחנה חדשה \"animals\" ברמה 3 מההתחלה עד הסוף",
       "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
       "pass": true
@@ -514,13 +544,28 @@
       "pass": true
     },
     {
+      "name": "תחנה חדשה \"toys\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"body\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
+      "name": "תחנה חדשה \"house\" ברמה 3 מההתחלה עד הסוף",
+      "actual": "סוגי שלבים: mixup,discover,practice,fill,build,read,phonics,spell,teach,play,summary; הושלמה: true",
+      "pass": true
+    },
+    {
       "name": "חלק חדש לחללית בסיום כל תחנה",
-      "actual": "animals→fins, food→engine, clothes→antenna, school→lights",
+      "actual": "animals→fins, food→engine, clothes→antenna, school→lights, toys→boosters, body→dish, house→flag",
       "pass": true
     },
     {
       "name": "החללית של קוסמו",
-      "actual": "במעבדה: 7/7; במסך: 7 חלקים, 7 מסומנים; כוכבים מהסדנה: 3; שיגור: true",
+      "actual": "במעבדה: 10/10; במסך: 10 חלקים, 10 מסומנים; כוכבים מהסדנה: 3; שיגור: true",
       "pass": true
     },
     {

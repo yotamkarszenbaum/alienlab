@@ -29,10 +29,10 @@ export const UNDERSTANDING_HE: Record<Understanding, string> = {
 };
 
 export function salientFeatures(i: ItemSpec): Feature[] {
-  const f: Feature[] = [
-    { dim: 'kind', value: i.kind },
-    { dim: 'color', value: i.color },
-  ];
+  const f: Feature[] = [{ dim: 'kind', value: i.kind }];
+  // A hand, a cow or the sun always has the same colour, so the colour says nothing about them.
+  // (Kept as a feature it could never be ruled out, and Kosmo could never fully understand HAND.)
+  if (!KIND_HE[i.kind]?.fixedColor) f.push({ dim: 'color', value: i.color });
   if (i.size !== 'normal') f.push({ dim: 'size', value: i.size });
   if (i.state !== 'none') f.push({ dim: 'state', value: i.state });
   if (i.count && i.count > 1) f.push({ dim: 'count', value: String(i.count) });
@@ -243,12 +243,10 @@ export function buildTestScene(target: Feature, k: ConceptKnowledge, pool: ItemS
       pickRotating(pool, (i) => hasFeature(i, target), variant, []);
     const exampleFeatures = exs.flatMap(salientFeatures).filter((f) => f.dim !== target.dim);
     const trapFeatures = (others.length ? others : exampleFeatures).sort(byBias);
-    const trap = pickRotating(
-      fresh,
-      (i) => !hasFeature(i, target) && trapFeatures.some((f) => hasFeature(i, f)),
-      variant,
-      [correct],
-    );
+    const trap =
+      pickRotating(fresh, (i) => !hasFeature(i, target) && trapFeatures.some((f) => hasFeature(i, f)), variant, [correct]) ??
+      // Nothing to trap Kosmo with (one plain HAND taught him everything): any other picture.
+      pickRotating(fresh, (i) => !hasFeature(i, target), variant, [correct]);
     const neutral = pickRotating(
       fresh,
       (i) => !hasFeature(i, target) && !trapFeatures.some((f) => hasFeature(i, f)),

@@ -8,6 +8,7 @@
 // Level 3 (ages 10–12): letter pairs (SH, CH, EE, AI, OO), a short story with
 //   questions in every station, grammar items (CAN, HAS, ARE, LIKE) and
 //   missions asked as phrases (TWO BLUE BIRDS), not single words.
+// Version 2.4 adds the same activities for the toys, body and house stations.
 import { item, items, placed } from './items';
 import type { FillDef, MissionStepDef, PhonicsRoundDef, ReadQuestionDef, SoundRoundDef, StepDef } from '../engine/types';
 
@@ -24,6 +25,9 @@ export const SOUNDS: Record<string, SoundRoundDef[]> = {
   food: [st('s1', 'banana', 'ball', ['milk', 'egg']), st('s2', 'milk', 'monkey', ['bread', 'egg']), st('s3', 'egg', 'elephant', ['banana', 'milk']), st('s4', 'bread', 'bird', ['milk', 'egg'])],
   clothes: [st('s1', 'shirt', 'shoes', ['sun', 'rain']), st('s2', 'sun', 'socks', ['shirt', 'rain']), rh('s3', 'socks', 'box', ['sun', 'shirt']), st('s4', 'rain', 'rabbit', ['sun', 'shoes'])],
   school: [st('s1', 'book', 'bag', ['pen', 'chair']), st('s2', 'pen', 'pizza', ['book', 'chair']), st('s3', 'chair', 'cheese', ['shoes', 'bag']), rh('s4', 'star', 'car', ['book', 'pen'])],
+  toys: [st('s1', 'doll', 'dog', ['kite', 'robot']), st('s2', 'kite', 'cat', ['drum', 'ball']), st('s3', 'robot', 'rain', ['doll', 'bird']), st('s4', 'ball', 'balloon', ['kite', 'doll'])],
+  body: [rh('s1', 'head', 'bread', ['hand', 'nose']), st('s2', 'hand', 'hat', ['eye', 'nose']), st('s3', 'milk', 'mouth', ['nose', 'hand']), st('s4', 'fish', 'foot', ['nose', 'head'])],
+  house: [st('s1', 'bed', 'ball', ['lamp', 'sofa']), st('s2', 'lamp', 'lion', ['bed', 'window']), st('s3', 'sofa', 'sun', ['bed', 'lamp']), st('s4', 'window', 'water', ['sofa', 'lamp'])],
 };
 
 // --------------------------- levels 2–3: letters --------------------------------
@@ -103,6 +107,36 @@ export const PHONICS: Record<string, PhonicsRoundDef[]> = {
     l3({ word: 'CLOCK', gap: [0, 2], options: ['CL', 'BL', 'FL'], wordId: 'clock', family: ['CLOCK', 'BLOCK', 'FLOCK'] }),
     l3({ word: 'RULER', gap: [3, 2], options: ['ER', 'AR', 'OR'], wordId: 'ruler' }),
   ]),
+  toys: rounds([
+    l2({ word: 'BUS', gap: [1, 1], options: ['U', 'A', 'O'], wordId: 'bus' }),
+    l2({ word: 'TOP', gap: [0, 1], options: ['T', 'H', 'M'], he: 'סביבון', family: ['TOP', 'HOP', 'MOP'] }),
+    l2({ word: 'DOLL', gap: [0, 1], options: ['D', 'B', 'T'], wordId: 'doll' }),
+    l2({ word: 'DRUM', gap: [2, 1], options: ['U', 'A', 'I'], wordId: 'drum' }),
+    l3({ word: 'KITE', gap: [3, 1], options: ['E', 'A', 'Y'], wordId: 'kite', family: ['KITE', 'BIKE', 'LIKE'] }),
+    l3({ word: 'BALLOON', gap: [4, 2], options: ['OO', 'EE', 'AI'], wordId: 'balloon', family: ['BALLOON', 'MOON', 'SPOON'] }),
+    l3({ word: 'DRUM', gap: [0, 2], options: ['DR', 'TR', 'CR'], wordId: 'drum', family: ['DRUM', 'DRESS', 'DRINK'] }),
+    l3({ word: 'PUZZLE', gap: [2, 2], options: ['ZZ', 'SS', 'TT'], wordId: 'puzzle' }),
+  ]),
+  body: rounds([
+    l2({ word: 'HAND', gap: [1, 1], options: ['A', 'E', 'I'], wordId: 'hand' }),
+    l2({ word: 'LEG', gap: [0, 1], options: ['L', 'P', 'B'], wordId: 'leg', family: ['LEG', 'PEG', 'BEG'] }),
+    l2({ word: 'NOSE', gap: [0, 1], options: ['N', 'R', 'H'], wordId: 'nose', family: ['NOSE', 'ROSE', 'HOSE'] }),
+    l2({ word: 'HEAD', gap: [0, 1], options: ['H', 'R', 'B'], wordId: 'head', family: ['HEAD', 'READ', 'BREAD'] }),
+    l3({ word: 'MOUTH', gap: [3, 2], options: ['TH', 'SH', 'CH'], wordId: 'mouth' }),
+    l3({ word: 'FOOT', gap: [1, 2], options: ['OO', 'EE', 'OA'], wordId: 'foot', family: ['FOOT', 'BOOK', 'LOOK'] }),
+    l3({ word: 'EAR', gap: [0, 2], options: ['EA', 'EE', 'AI'], wordId: 'ear', family: ['EAR', 'HEAR', 'NEAR'] }),
+    l3({ word: 'HEAD', gap: [1, 2], options: ['EA', 'EE', 'OO'], wordId: 'head', family: ['HEAD', 'BREAD'] }),
+  ]),
+  house: rounds([
+    l2({ word: 'BED', gap: [0, 1], options: ['B', 'R', 'F'], wordId: 'bed', family: ['BED', 'RED', 'FED'] }),
+    l2({ word: 'BED', gap: [1, 1], options: ['E', 'A', 'I'], wordId: 'bed' }),
+    l2({ word: 'RUG', gap: [0, 1], options: ['R', 'B', 'M'], wordId: 'rug', family: ['RUG', 'BUG', 'MUG'] }),
+    l2({ word: 'LAMP', gap: [1, 1], options: ['A', 'U', 'I'], wordId: 'lamp' }),
+    l3({ word: 'BATH', gap: [2, 2], options: ['TH', 'SH', 'CH'], wordId: 'bath', family: ['BATH', 'MATH', 'PATH'] }),
+    l3({ word: 'WINDOW', gap: [4, 2], options: ['OW', 'AW', 'EW'], wordId: 'window', family: ['WINDOW', 'SNOW', 'YELLOW'] }),
+    l3({ word: 'PILLOW', gap: [2, 2], options: ['LL', 'TT', 'DD'], wordId: 'pillow' }),
+    l3({ word: 'MIRROR', gap: [4, 2], options: ['OR', 'ER', 'AR'], wordId: 'mirror' }),
+  ]),
 };
 
 // ------------------- level 2–3: sentence building in every station -------------------
@@ -150,6 +184,39 @@ export const BUILDS: Record<string, StepDef & { type: 'build' }> = {
       { id: 'b2', tokens: ['SMALL', 'BAG'], extraTokens: ['BIG'], hebrew: 'תיק קטן', wordIds: ['small', 'bag'], picture: item('bag', 'purple', 'small'), tipHe: 'באנגלית הגודל בא לפני הדבר: קודם "קטן", ואחר כך "תיק".' },
       { id: 'b3', minLevel: 3, tokens: ['TWO', 'YELLOW', 'PENCILS'], extraTokens: ['THREE'], hebrew: 'שני עפרונות צהובים', wordIds: ['two', 'yellow', 'pencil'], picture: items(2, 'pencil', 'yellow'), tipHe: 'מספר ← צבע ← דבר. ברבים מוסיפים S: PENCILS.' },
       { id: 'b4', minLevel: 3, tokens: ['THE', 'PEN', 'IS', 'IN', 'THE', 'BOX'], extraTokens: ['ON'], hebrew: 'העט בתוך הקופסה', wordIds: ['pen', 'in', 'box'], picture: placed('pen', 'blue', 'in'), tipHe: 'מה? (THE PEN) ← IS ← איפה? (IN THE BOX).' },
+    ],
+  },
+  toys: {
+    id: 'toys-build',
+    type: 'build',
+    minLevel: 2,
+    sentences: [
+      { id: 'b1', tokens: ['RED', 'KITE'], extraTokens: ['BLUE'], hebrew: 'עפיפון אדום', wordIds: ['red', 'kite'], picture: item('kite', 'red'), tipHe: 'באנגלית הצבע בא לפני הדבר: קודם "אדום", ואחר כך "עפיפון".' },
+      { id: 'b2', tokens: ['BIG', 'ROBOT'], extraTokens: ['SMALL'], hebrew: 'רובוט גדול', wordIds: ['big', 'robot'], picture: item('robot', 'gray', 'big'), tipHe: 'באנגלית הגודל בא לפני הדבר: קודם "גדול", ואחר כך "רובוט".' },
+      { id: 'b3', minLevel: 3, tokens: ['THREE', 'YELLOW', 'BALLOONS'], extraTokens: ['TWO'], hebrew: 'שלושה בלונים צהובים', wordIds: ['three', 'yellow', 'balloon'], picture: items(3, 'balloon', 'yellow'), tipHe: 'מספר ← צבע ← דבר. ברבים מוסיפים S: BALLOONS.' },
+      { id: 'b4', minLevel: 3, tokens: ['THE', 'DOLL', 'IS', 'IN', 'THE', 'BOX'], extraTokens: ['ON'], hebrew: 'הבובה בתוך הקופסה', wordIds: ['doll', 'in', 'box'], picture: placed('doll', 'red', 'in'), tipHe: 'מה? (THE DOLL) ← IS ← איפה? (IN THE BOX).' },
+    ],
+  },
+  body: {
+    id: 'body-build',
+    type: 'build',
+    minLevel: 2,
+    sentences: [
+      { id: 'b1', tokens: ['BIG', 'HEAD'], extraTokens: ['SMALL'], hebrew: 'ראש גדול', wordIds: ['big', 'head'], picture: item('head', 'orange', 'big'), tipHe: 'באנגלית הגודל בא לפני הדבר: קודם "גדול", ואחר כך "ראש".' },
+      { id: 'b2', tokens: ['SMALL', 'NOSE'], extraTokens: ['BIG'], hebrew: 'אף קטן', wordIds: ['small', 'nose'], picture: item('nose', 'orange', 'small'), tipHe: 'באנגלית הגודל בא לפני הדבר: קודם "קטן", ואחר כך "אף".' },
+      { id: 'b3', minLevel: 3, tokens: ['I', 'HAVE', 'TWO', 'HANDS'], extraTokens: ['HAS'], hebrew: 'יש לי שתי ידיים', wordIds: ['two', 'hand'], picture: items(2, 'hand', 'orange'), tipHe: 'אחרי I אומרים HAVE. ברבים מוסיפים S: HANDS.' },
+      { id: 'b4', minLevel: 3, tokens: ['THE', 'MOUTH', 'IS', 'BIG'], extraTokens: ['ARE'], hebrew: 'הפה גדול', wordIds: ['mouth', 'big'], picture: item('mouth', 'orange', 'big'), tipHe: 'מה? (THE MOUTH) ← IS ← איך הוא? (BIG). פה אחד, לכן IS ולא ARE.' },
+    ],
+  },
+  house: {
+    id: 'house-build',
+    type: 'build',
+    minLevel: 2,
+    sentences: [
+      { id: 'b1', tokens: ['BLUE', 'BED'], extraTokens: ['RED'], hebrew: 'מיטה כחולה', wordIds: ['blue', 'bed'], picture: item('bed', 'blue'), tipHe: 'באנגלית הצבע בא לפני הדבר: קודם "כחולה", ואחר כך "מיטה".' },
+      { id: 'b2', tokens: ['BIG', 'SOFA'], extraTokens: ['SMALL'], hebrew: 'ספה גדולה', wordIds: ['big', 'sofa'], picture: item('sofa', 'red', 'big'), tipHe: 'באנגלית הגודל בא לפני הדבר: קודם "גדולה", ואחר כך "ספה".' },
+      { id: 'b3', minLevel: 3, tokens: ['TWO', 'RED', 'PILLOWS'], extraTokens: ['THREE'], hebrew: 'שתי כריות אדומות', wordIds: ['two', 'red', 'pillow'], picture: items(2, 'pillow', 'red'), tipHe: 'מספר ← צבע ← דבר. ברבים מוסיפים S: PILLOWS.' },
+      { id: 'b4', minLevel: 3, tokens: ['THE', 'LAMP', 'IS', 'ON', 'THE', 'TABLE'], extraTokens: ['UNDER'], hebrew: 'המנורה על השולחן', wordIds: ['lamp', 'on', 'table'], picture: placed('lamp', 'yellow', 'on'), tipHe: 'מה? (THE LAMP) ← IS ← איפה? (ON THE TABLE).' },
     ],
   },
 };
@@ -216,6 +283,33 @@ export const STORIES: Record<string, Story> = {
       q('q3', 'איפה הסרגל?', 3, placed('ruler', 'yellow', 'under'), [placed('ruler', 'yellow', 'on'), placed('pencil', 'yellow', 'under')], ['ruler', 'under']),
     ],
   },
+  toys: {
+    titleHe: 'סיפור: יום ההולדת של קוסמו',
+    lines: ['HAPPY BIRTHDAY, KOSMO!', 'KOSMO HAS THREE RED BALLOONS.', 'HIS NEW ROBOT IS ON THE TABLE.', 'THE DOLL IS IN THE BOX.', 'AND THE KITE? THE KITE CAN FLY!'],
+    questions: [
+      q('q1', 'כמה בלונים יש לקוסמו?', 1, items(3, 'balloon', 'red'), [items(2, 'balloon', 'red'), items(3, 'balloon', 'blue'), items(3, 'ball', 'red')], ['three', 'red', 'balloon']),
+      q('q2', 'איפה הרובוט?', 2, placed('robot', 'gray', 'on'), [placed('robot', 'gray', 'under'), placed('doll', 'red', 'on')], ['robot', 'on']),
+      q('q3', 'מה יש בקופסה?', 3, placed('doll', 'red', 'in'), [placed('doll', 'red', 'on'), placed('drum', 'red', 'in')], ['doll', 'in']),
+    ],
+  },
+  body: {
+    titleHe: 'סיפור: החבר הרובוט',
+    lines: ['KOSMO HAS A NEW ROBOT FRIEND.', 'THE ROBOT HAS A BIG HEAD.', 'IT HAS TWO EYES AND A SMALL NOSE.', 'IT HAS TWO HANDS. IT CAN SAY HELLO!'],
+    questions: [
+      q('q1', 'איזה ראש יש לרובוט?', 1, item('head', 'orange', 'big'), [item('head', 'orange', 'small'), item('hand', 'orange', 'big')], ['big', 'head']),
+      q('q2', 'איזה אף יש לרובוט?', 2, item('nose', 'orange', 'small'), [item('nose', 'orange', 'big'), item('eye', 'orange', 'small')], ['small', 'nose']),
+      q('q3', 'כמה ידיים יש לרובוט?', 3, items(2, 'hand', 'orange'), [item('hand', 'orange'), items(2, 'eye', 'orange'), items(2, 'leg', 'orange')], ['two', 'hand']),
+    ],
+  },
+  house: {
+    titleHe: 'סיפור: החדר של קוסמו',
+    lines: ['KOSMO HAS A ROOM IN THE SPACESHIP.', 'HIS BED IS BIG AND BLUE.', 'THE LAMP IS ON THE TABLE.', 'HE HAS TWO RED PILLOWS.', 'GOOD NIGHT, KOSMO!'],
+    questions: [
+      q('q1', 'איזו מיטה יש לקוסמו?', 1, item('bed', 'blue', 'big'), [item('bed', 'blue', 'small'), item('bed', 'red', 'big'), item('sofa', 'blue', 'big')], ['big', 'blue', 'bed']),
+      q('q2', 'איפה המנורה?', 2, placed('lamp', 'yellow', 'on'), [placed('lamp', 'yellow', 'under'), placed('book', 'yellow', 'on')], ['lamp', 'on']),
+      q('q3', 'כמה כריות יש לקוסמו?', 3, items(2, 'pillow', 'red'), [items(3, 'pillow', 'red'), items(2, 'pillow', 'blue'), item('pillow', 'red')], ['two', 'red', 'pillow']),
+    ],
+  },
 };
 
 // ----------------------- level 3: grammar items in the fill step -----------------------
@@ -225,6 +319,9 @@ export const GRAMMAR_FILLS: Record<string, FillDef[]> = {
   food: [{ id: 'g1', minLevel: 3, before: 'KOSMO', after: 'A BIG CAKE.', answer: 'HAS', bank: ['HAS', 'HAVE', 'IS'], hebrew: 'לקוסמו ___ עוגה גדולה.', picture: item('cake', 'purple', 'big'), wordIds: [], tipHe: 'אחרי שם של מישהו (KOSMO, HE, SHE) אומרים HAS. אחרי I אומרים HAVE.' }],
   clothes: [{ id: 'g1', minLevel: 3, before: 'MY SHOES', after: 'BLUE.', answer: 'ARE', bank: ['ARE', 'IS', 'AM'], hebrew: 'הנעליים שלי כחולות.', picture: item('shoes', 'blue'), wordIds: [], tipHe: 'SHOES זה רבים (שתי נעליים), לכן ARE.' }],
   school: [{ id: 'g1', minLevel: 3, before: 'I', after: 'MY BOOK.', answer: 'LIKE', bank: ['LIKE', 'LIKES', 'IS'], hebrew: 'אני ___ את הספר שלי.', picture: item('book', 'red'), wordIds: [], tipHe: 'אחרי I אומרים LIKE. רק אחרי HE או SHE מוסיפים S: LIKES.' }],
+  toys: [{ id: 'g1', minLevel: 3, before: 'THERE', after: 'TWO DRUMS.', answer: 'ARE', bank: ['ARE', 'IS', 'AM'], hebrew: 'יש שני תופים.', picture: items(2, 'drum', 'red'), wordIds: [], tipHe: 'כשיש יותר מאחד אומרים THERE ARE. כשיש רק אחד: THERE IS.' }],
+  body: [{ id: 'g1', minLevel: 3, before: 'I', after: 'TWO EYES.', answer: 'HAVE', bank: ['HAVE', 'HAS', 'IS'], hebrew: 'יש לי שתי עיניים.', picture: items(2, 'eye', 'orange'), wordIds: [], tipHe: 'אחרי I אומרים HAVE. אחרי HE או SHE אומרים HAS.' }],
+  house: [{ id: 'g1', minLevel: 3, before: 'THE SOFA', after: 'GREEN.', answer: 'IS', bank: ['IS', 'ARE', 'AM'], hebrew: 'הספה ירוקה.', picture: item('sofa', 'green'), wordIds: [], tipHe: 'ספה אחת, לכן IS. כשיש כמה (THE SOFAS) אומרים ARE.' }],
 };
 
 // --------------------------- level 3: missions in phrases ---------------------------
@@ -291,6 +388,45 @@ export const PHRASE_MISSIONS: Record<string, { replaces: string[]; steps: MS[] }
       ph('y6', 'A RULER ON THE TABLE', 'סרגל על השולחן', ['ruler', 'on'], placed('ruler', 'green', 'on'), [placed('ruler', 'green', 'under'), placed('pencil', 'yellow', 'on'), placed('pen', 'blue', 'on')], 'A RULER ON THE TABLE! לקווים ישרים.'),
       ph('y7', 'A SMALL CLOCK', 'שעון קטן', ['small', 'clock'], item('clock', 'white', 'small'), [item('clock', 'white', 'big'), item('ball', 'red', 'small'), item('eraser', 'white', 'small')], 'A SMALL CLOCK! עכשיו לא אאחר לשיעור.'),
       ph('y8', 'AN ERASER UNDER THE TABLE', 'מחק מתחת לשולחן', ['eraser', 'under'], placed('eraser', 'red', 'under'), [placed('eraser', 'red', 'on'), placed('box', 'red', 'under'), placed('pencil', 'red', 'under')], 'AN ERASER UNDER THE TABLE! מצאנו אותו.'),
+    ],
+  },
+  'm-toyshop': {
+    replaces: ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'],
+    steps: [
+      ph('y1', 'A RED DOLL', 'בובה אדומה', ['red', 'doll'], item('doll', 'red'), [item('doll', 'blue'), item('robot', 'red'), item('drum', 'red')], 'A RED DOLL! הבובה יושבת על המדף.'),
+      ph('y2', 'TWO YELLOW KITES', 'שני עפיפונים צהובים', ['two', 'yellow', 'kite'], items(2, 'kite', 'yellow'), [items(3, 'kite', 'yellow'), items(2, 'kite', 'blue'), items(2, 'balloon', 'yellow')], 'TWO YELLOW KITES! תלינו אותם על הקיר.'),
+      ph('y3', 'A BIG ROBOT', 'רובוט גדול', ['big', 'robot'], item('robot', 'gray', 'big'), [item('robot', 'gray', 'small'), item('doll', 'purple', 'big'), item('drum', 'blue', 'big')], 'A BIG ROBOT! ביפ בופ, הוא שומר על החנות.'),
+      ph('y4', 'A SMALL GREEN DRUM', 'תוף ירוק קטן', ['small', 'green', 'drum'], item('drum', 'green', 'small'), [item('drum', 'green', 'big'), item('drum', 'red', 'small'), item('cup', 'green', 'small')], 'A SMALL GREEN DRUM! בום בום!'),
+      ph('y5', 'A YELLOW BUS', 'אוטובוס צהוב', ['yellow', 'bus'], item('bus', 'yellow'), [item('bus', 'red'), item('car', 'yellow'), item('bike', 'blue')], 'A YELLOW BUS! כמו האוטובוס של בית הספר.'),
+      ph('y6', 'TWO BIKES', 'שני אופניים', ['two', 'bike'], items(2, 'bike', 'red'), [item('bike', 'red'), items(3, 'bike', 'red'), items(2, 'bus', 'red')], 'TWO BIKES! אחד לי ואחד לכם.'),
+      ph('y7', 'THREE BALLOONS', 'שלושה בלונים', ['three', 'balloon'], items(3, 'balloon', 'blue'), [items(2, 'balloon', 'blue'), items(3, 'ball', 'blue'), items(3, 'kite', 'blue')], 'THREE BALLOONS! לכבוד הפתיחה של החנות.'),
+      ph('y8', 'A PUZZLE ON THE TABLE', 'פאזל על השולחן', ['puzzle', 'on'], placed('puzzle', 'blue', 'on'), [placed('puzzle', 'blue', 'under'), placed('box', 'blue', 'on'), placed('book', 'blue', 'on')], 'A PUZZLE ON THE TABLE! מי רוצה לפתור?'),
+    ],
+  },
+  'm-robotfriend': {
+    replaces: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8'],
+    steps: [
+      ph('y1', 'A BIG HEAD', 'ראש גדול', ['big', 'head'], item('head', 'orange', 'big'), [item('head', 'orange', 'small'), item('hand', 'orange', 'big'), item('ball', 'orange', 'big')], 'A BIG HEAD! קודם כול ראש.'),
+      ph('y2', 'TWO HANDS', 'שתי ידיים', ['two', 'hand'], items(2, 'hand', 'orange'), [item('hand', 'orange'), items(3, 'hand', 'orange'), items(2, 'foot', 'orange')], 'TWO HANDS! עכשיו הוא יכול לנופף שלום.'),
+      ph('y3', 'TWO EYES', 'שתי עיניים', ['two', 'eye'], items(2, 'eye', 'orange'), [item('eye', 'orange'), items(2, 'ear', 'orange'), items(3, 'eye', 'orange')], 'TWO EYES! עכשיו הוא רואה.'),
+      ph('y4', 'A SMALL NOSE', 'אף קטן', ['small', 'nose'], item('nose', 'orange', 'small'), [item('nose', 'orange', 'big'), item('mouth', 'orange', 'small'), item('eye', 'orange', 'small')], 'A SMALL NOSE! עכשיו הוא מריח עוגות.'),
+      ph('y5', 'TWO EARS', 'שתי אוזניים', ['two', 'ear'], items(2, 'ear', 'orange'), [item('ear', 'orange'), items(2, 'eye', 'orange'), items(3, 'ear', 'orange')], 'TWO EARS! עכשיו הוא שומע אותנו.'),
+      ph('y6', 'TWO LEGS', 'שתי רגליים', ['two', 'leg'], items(2, 'leg', 'orange'), [item('leg', 'orange'), items(2, 'hand', 'orange'), items(3, 'leg', 'orange')], 'TWO LEGS! עכשיו הוא יכול ללכת.'),
+      ph('y7', 'A BIG MOUTH', 'פה גדול', ['big', 'mouth'], item('mouth', 'orange', 'big'), [item('mouth', 'orange', 'small'), item('nose', 'orange', 'big'), item('head', 'orange', 'big')], 'A BIG MOUTH! איזה חיוך גדול.'),
+      ph('y8', 'TWO FEET', 'שתי כפות רגליים', ['two', 'foot'], items(2, 'foot', 'orange'), [item('foot', 'orange'), items(2, 'shoes', 'brown'), items(2, 'leg', 'orange')], 'TWO FEET! אחת זה FOOT, ושתיים זה FEET.'),
+    ],
+  },
+  'm-room': {
+    replaces: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'],
+    steps: [
+      ph('y1', 'A BIG RED BED', 'מיטה אדומה גדולה', ['big', 'red', 'bed'], item('bed', 'red', 'big'), [item('bed', 'red', 'small'), item('bed', 'blue', 'big'), item('sofa', 'red', 'big')], 'A BIG RED BED! עכשיו יש איפה לישון.'),
+      ph('y2', 'A LAMP ON THE TABLE', 'מנורה על השולחן', ['lamp', 'on'], placed('lamp', 'yellow', 'on'), [placed('lamp', 'yellow', 'under'), placed('clock', 'white', 'on'), placed('cup', 'yellow', 'on')], 'A LAMP ON THE TABLE! עכשיו יש אור בחדר.'),
+      ph('y3', 'TWO WINDOWS', 'שני חלונות', ['two', 'window'], items(2, 'window', 'blue'), [item('window', 'blue'), items(3, 'window', 'blue'), items(2, 'door', 'blue')], 'TWO WINDOWS! רואים מכאן את הכוכבים.'),
+      ph('y4', 'A GREEN SOFA', 'ספה ירוקה', ['green', 'sofa'], item('sofa', 'green'), [item('sofa', 'red'), item('bed', 'green'), item('chair', 'green')], 'A GREEN SOFA! ספה לחברים שבאים לבקר.'),
+      ph('y5', 'A BIG BATH', 'אמבטיה גדולה', ['big', 'bath'], item('bath', 'white', 'big'), [item('bath', 'white', 'small'), item('bed', 'blue', 'big'), item('box', 'brown', 'big')], 'A BIG BATH! אמבטיה עם המון קצף.'),
+      ph('y6', 'A RUG UNDER THE TABLE', 'שטיח מתחת לשולחן', ['rug', 'under'], placed('rug', 'purple', 'under'), [placed('rug', 'purple', 'on'), placed('bag', 'purple', 'under'), placed('book', 'red', 'under')], 'A RUG UNDER THE TABLE! שטיח רך על הרצפה.'),
+      ph('y7', 'A SMALL MIRROR', 'מראה קטנה', ['small', 'mirror'], item('mirror', 'yellow', 'small'), [item('mirror', 'yellow', 'big'), item('window', 'blue', 'small'), item('clock', 'white', 'small')], 'A SMALL MIRROR! אני רואה את עצמי. איזה חייזר יפה!'),
+      ph('y8', 'THREE BLUE PILLOWS', 'שלוש כריות כחולות', ['three', 'blue', 'pillow'], items(3, 'pillow', 'blue'), [items(2, 'pillow', 'blue'), items(3, 'pillow', 'red'), items(3, 'bed', 'blue')], 'THREE BLUE PILLOWS! כרית לכל צד של המיטה.'),
     ],
   },
 };

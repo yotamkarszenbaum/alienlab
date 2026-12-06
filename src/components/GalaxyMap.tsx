@@ -14,20 +14,24 @@ import type { SaveData, UnitDef } from '../engine/types';
 import { playSfx } from '../audio/sfx';
 
 type Pt = [number, number];
-const WIDE = { w: 1000, h: 600 };
-const NARROW = { w: 360, h: 990 };
 const ORDERED = [...UNITS].sort((a, b) => a.order - b.order);
-
-const WIDE_PTS: Pt[] = [
-  [860, 135],
-  [610, 110],
-  [360, 150],
-  [135, 290],
-  [340, 455],
-  [600, 470],
-  [855, 430],
+// A snake over three rows on wide screens (right to left, back, and again).
+const WIDE_ALL: Pt[] = [
+  [860, 130],
+  [615, 105],
+  [370, 145],
+  [135, 285],
+  [330, 430],
+  [590, 445],
+  [850, 400],
+  [720, 640],
+  [450, 690],
+  [185, 640],
 ];
+const WIDE_PTS: Pt[] = WIDE_ALL.slice(0, ORDERED.length);
+const WIDE = { w: 1000, h: ORDERED.length > 7 ? 820 : 600 };
 const NARROW_PTS: Pt[] = ORDERED.map((_, i) => [i % 2 === 0 ? 255 : 105, 100 + i * 130]);
+const NARROW = { w: 360, h: 120 + ORDERED.length * 130 };
 
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
@@ -210,7 +214,13 @@ export function GalaxyMap({
   const rotN = flying ? angle(shipSpot(fromIdx).narrow, spot.narrow) : 0;
 
   return (
-    <div className="galaxy" data-testid="galaxy-map" data-ship-at={at} data-flying={flying ? 'true' : 'false'}>
+    <div
+      className="galaxy"
+      data-testid="galaxy-map"
+      data-ship-at={at}
+      data-flying={flying ? 'true' : 'false'}
+      style={vars({ '--ar-w': `${WIDE.w} / ${WIDE.h}`, '--ar-n': `${NARROW.w} / ${NARROW.h}` })}
+    >
       <SpaceBackground size={WIDE} pts={WIDE_PTS} game={game} />
       <SpaceBackground size={NARROW} pts={NARROW_PTS} game={game} />
       {ORDERED.map((u, i) => {

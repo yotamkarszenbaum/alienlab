@@ -55,7 +55,7 @@ export function markStickersSeen(d: SaveData): SaveData {
 
 // ------------------------------ the spaceship -------------------------------
 
-export type ShipPart = 'hull' | 'stripes' | 'cockpit' | 'fins' | 'engine' | 'antenna' | 'lights';
+export type ShipPart = 'hull' | 'stripes' | 'cockpit' | 'fins' | 'engine' | 'antenna' | 'lights' | 'boosters' | 'dish' | 'flag';
 
 /** Station order → the part it adds to Kosmo's ship. */
 export const SHIP_PARTS: { part: ShipPart; unitId: string; labelHe: string }[] = [
@@ -66,6 +66,9 @@ export const SHIP_PARTS: { part: ShipPart; unitId: string; labelHe: string }[] =
   { part: 'engine', unitId: 'food', labelHe: 'מנוע' },
   { part: 'antenna', unitId: 'clothes', labelHe: 'אנטנה' },
   { part: 'lights', unitId: 'school', labelHe: 'אורות' },
+  { part: 'boosters', unitId: 'toys', labelHe: 'מאיצים' },
+  { part: 'dish', unitId: 'body', labelHe: 'צלחת קשר' },
+  { part: 'flag', unitId: 'house', labelHe: 'דגל' },
 ];
 
 export function shipParts(d: SaveData): Set<ShipPart> {

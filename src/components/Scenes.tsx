@@ -5,7 +5,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { setMusicScene } from '../audio/sfx';
 
-export type SceneId = 'space' | 'earth' | 'colors' | 'lab' | 'animals' | 'food' | 'clothes' | 'school';
+export type SceneId = 'space' | 'earth' | 'colors' | 'lab' | 'animals' | 'food' | 'clothes' | 'school' | 'toys' | 'body' | 'house';
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 
@@ -406,6 +406,139 @@ function School() {
   );
 }
 
+// ---- version 2.4 ----
+
+/** A toy shop: shelves of toys, bunting and balloons floating up. */
+function Toys() {
+  const flags = Array.from({ length: 16 }, (_, i) => i);
+  const balloons = [
+    { x: '6%', c: '#ff6b8a', d: 0 },
+    { x: '22%', c: '#7cc2ff', d: 2.5 },
+    { x: '78%', c: '#ffd23f', d: 1.2 },
+    { x: '92%', c: '#9d8cff', d: 3.4 },
+  ];
+  return (
+    <>
+      <Sky>
+        <svg className="absolute inset-x-0 top-0 w-full" viewBox="0 0 1440 90" preserveAspectRatio="none" height={70} style={{ opacity: 0.75 }}>
+          <path d="M0 10 Q 720 70 1440 10" stroke="#c9a7ff" strokeWidth="3" fill="none" />
+          {flags.map((i) => {
+            const x = 45 + i * 90;
+            const y = 10 + 60 * (1 - Math.pow((x - 720) / 720, 2)) * 0.95;
+            return <path key={i} d={`M${x - 18} ${y - 4} L${x + 18} ${y - 4} L${x} ${y + 26} Z`} fill={['#ff6b8a', '#ffd23f', '#5be3a8', '#7cc2ff'][i % 4]} />;
+          })}
+        </svg>
+        {balloons.map((b, i) => (
+          <At key={i} x={b.x} y="18%" w={46} style={{ opacity: 0.55 }}>
+            <svg viewBox="0 0 46 90" width={46} className="floaty" style={v({ '--t': `${5 + i}s`, '--delay': `${b.d}s` })}>
+              <path d="M23 52 C 20 64, 28 72, 22 90" stroke="#8f86b8" strokeWidth="2" fill="none" />
+              <path d="M23 54 C 4 52, 2 6, 23 4 C 44 6, 42 52, 23 54 Z" fill={b.c} />
+              <ellipse cx="16" cy="18" rx="3" ry="6" fill="#fff" opacity=".7" />
+            </svg>
+          </At>
+        ))}
+      </Sky>
+      <Ground>
+        <rect x="0" y="196" width="1440" height="44" fill="#f6d9c2" />
+        {[120, 520, 920, 1320].map((x, i) => (
+          <g key={x} transform={`translate(${x} 96)`}>
+            <rect x="-90" y="0" width="180" height="10" rx="4" fill="#d9a77c" />
+            <rect x="-90" y="54" width="180" height="10" rx="4" fill="#d9a77c" />
+            <rect x="-96" y="0" width="10" height="100" fill="#c48f62" />
+            <rect x="86" y="0" width="10" height="100" fill="#c48f62" />
+            <circle cx="-50" cy="-14" r="14" fill={['#ff6b8a', '#7cc2ff', '#ffd23f', '#5be3a8'][i]} />
+            <rect x="-6" y="-30" width="30" height="30" rx="5" fill={['#9d8cff', '#ff9b6b', '#7cc2ff', '#ff6b8a'][i]} />
+            <path d="M46 -30 L62 -14 L46 2 L30 -14 Z" fill={['#5be3a8', '#ffd23f', '#ff6b8a', '#9d8cff'][i]} />
+            <rect x="-60" y="30" width="26" height="24" rx="4" fill="#ffd9a0" />
+            <circle cx="20" cy="42" r="12" fill="#c9e7ff" />
+          </g>
+        ))}
+      </Ground>
+    </>
+  );
+}
+
+/** A playground for the body: hearts, footprints and a height chart. */
+function Body() {
+  return (
+    <>
+      <Sky>
+        <At x="4%" y="10%" w={60} style={{ opacity: 0.55 }}>
+          <svg viewBox="0 0 60 220" width={60}>
+            <rect x="8" y="0" width="44" height="220" rx="8" fill="#fff" stroke="#9fd8e6" strokeWidth="4" />
+            {Array.from({ length: 10 }, (_, i) => (
+              <path key={i} d={`M8 ${20 + i * 20} L${i % 2 ? 26 : 36} ${20 + i * 20}`} stroke="#9fd8e6" strokeWidth="3" />
+            ))}
+          </svg>
+        </At>
+        {[
+          { x: '20%', y: '14%', d: 0 },
+          { x: '70%', y: '8%', d: 1.5 },
+          { x: '88%', y: '26%', d: 3 },
+        ].map((h, i) => (
+          <At key={i} x={h.x} y={h.y} w={40} style={{ opacity: 0.5 }}>
+            <svg viewBox="0 0 40 36" width={40} className="floaty" style={v({ '--delay': `${h.d}s` })}>
+              <path d="M20 34 C 4 22, 0 12, 8 5 C 14 0, 20 4, 20 9 C 20 4, 26 0, 32 5 C 40 12, 36 22, 20 34 Z" fill="#ff8fab" />
+            </svg>
+          </At>
+        ))}
+        <At x="50%" y="12%" w={110}>
+          <Cloud w={110} o={0.8} />
+        </At>
+      </Sky>
+      <Ground>
+        <path d="M0 180 C 300 150, 600 200, 900 170 C 1100 150, 1300 180, 1440 165 L1440 240 L0 240 Z" fill="#bdf0d9" />
+        <path d="M0 205 C 400 185, 900 225, 1440 200 L1440 240 L0 240 Z" fill="#9de3c2" />
+        {[220, 330, 1060, 1170].map((x, i) => (
+          <g key={x} transform={`translate(${x} ${i % 2 ? 196 : 210}) rotate(${i % 2 ? 8 : -8})`} opacity=".45">
+            <ellipse cx="0" cy="0" rx="12" ry="18" fill="#4fa889" />
+            <circle cx="-8" cy="-24" r="4" fill="#4fa889" />
+            <circle cx="0" cy="-27" r="4" fill="#4fa889" />
+            <circle cx="8" cy="-24" r="4" fill="#4fa889" />
+          </g>
+        ))}
+        <Flower x={600} y={200} c="#ff8fab" />
+        <Flower x={760} y={206} c="#ffd23f" />
+      </Ground>
+    </>
+  );
+}
+
+/** Kosmo's room: wallpaper, a window with curtains, a picture frame and a rug. */
+function House() {
+  return (
+    <>
+      <Sky>
+        <div className="absolute inset-0 opacity-25" style={{ backgroundImage: 'repeating-linear-gradient(90deg, #ffd6a5 0 28px, transparent 28px 56px)' }} />
+        <At x="72%" y="8%" w={170} style={{ opacity: 0.75 }}>
+          <svg viewBox="0 0 170 150" width={170}>
+            <rect x="25" y="10" width="120" height="110" rx="6" fill="#bfe6ff" stroke="#b08968" strokeWidth="6" />
+            <circle cx="112" cy="40" r="12" fill="#ffd23f" />
+            <path d="M85 10 L85 120 M25 65 L145 65" stroke="#b08968" strokeWidth="5" />
+            <path d="M14 4 C 30 40, 30 90, 18 130 L4 130 L4 4 Z M156 4 C 140 40, 140 90, 152 130 L166 130 L166 4 Z" fill="#ff9bb3" />
+            <rect x="0" y="0" width="170" height="8" rx="4" fill="#b08968" />
+          </svg>
+        </At>
+        <At x="8%" y="14%" w={110} style={{ opacity: 0.6 }}>
+          <svg viewBox="0 0 110 90" width={110}>
+            <rect x="4" y="4" width="102" height="82" rx="6" fill="#fff8ec" stroke="#e0b84d" strokeWidth="6" />
+            <circle cx="40" cy="40" r="14" fill="#5be3a8" />
+            <path d="M14 76 L44 46 L64 66 L76 54 L96 76 Z" fill="#7cc2ff" />
+          </svg>
+        </At>
+      </Sky>
+      <Ground>
+        <rect x="0" y="170" width="1440" height="70" fill="#e8c9a3" />
+        {Array.from({ length: 16 }, (_, i) => (
+          <path key={i} d={`M${i * 96} 170 L${i * 96} 240`} stroke="#d9b48c" strokeWidth="3" />
+        ))}
+        <ellipse cx="720" cy="212" rx="360" ry="26" fill="#ff9bb3" opacity=".7" />
+        <ellipse cx="720" cy="212" rx="300" ry="18" fill="none" stroke="#fff" strokeWidth="4" strokeDasharray="10 10" opacity=".8" />
+      </Ground>
+    </>
+  );
+}
+
 const SCENES: Record<SceneId, () => JSX.Element> = {
   space: Space,
   earth: Earth,
@@ -415,6 +548,9 @@ const SCENES: Record<SceneId, () => JSX.Element> = {
   food: Food,
   clothes: Clothes,
   school: School,
+  toys: Toys,
+  body: Body,
+  house: House,
 };
 
 export function sceneFor(unitId?: string): SceneId {

@@ -267,6 +267,9 @@ html[data-niqqud] body { line-height: 1.6; }
 .spaceship .ship-flame { transform-box: fill-box; transform-origin: 50% 0%; animation: flame .25s ease-in-out infinite; }
 .spaceship--flying .ship-flame { animation-duration: .12s; transform: scaleY(1.8); }
 .spaceship .ship-blink { animation: blinkLight 1.2s ease-in-out infinite; }
+.spaceship .ship-flag { transform-box: fill-box; transform-origin: 100% 50%; animation: flagWave 1.6s ease-in-out infinite; }
+@keyframes flagWave { 0%,100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-6deg) scaleX(.92); } }
+@media (prefers-reduced-motion: reduce) { .spaceship .ship-flag { animation: none; } }
 
 /* ---- v2.1: sticker album ---- */
 @keyframes stickerIn { 0% { transform: rotate(var(--tilt)) scale(.3); opacity: 0 } 60% { transform: rotate(calc(var(--tilt) * -1)) scale(1.12); opacity: 1 } 100% { transform: rotate(var(--tilt)) scale(1) } }
@@ -316,7 +319,7 @@ html[data-niqqud] body { line-height: 1.6; }
 .reward-badge { position: absolute; z-index: 2; top: 6px; inset-inline-start: 6px; background: #ff7b9c; color: #fff; border: 3px solid #2b2350; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 0 8px; animation: blinkLight 1.4s ease-in-out infinite; }
 
 /* ---- v2.2: the galaxy map (lab) ---- */
-.galaxy { position: relative; width: 100%; aspect-ratio: 360 / 990; border: 3px solid var(--color-ink); border-radius: 28px; overflow: hidden;
+.galaxy { position: relative; width: 100%; aspect-ratio: var(--ar-n, 360 / 990); border: 3px solid var(--color-ink); border-radius: 28px; overflow: hidden;
   background: radial-gradient(ellipse at 30% 20%, #3b2f8f 0%, transparent 60%), linear-gradient(170deg, #1b1640 0%, #2a2068 55%, #3a2a80 100%);
   box-shadow: 0 6px 0 var(--color-ink); }
 .galaxy-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -359,7 +362,7 @@ html[data-niqqud] body { line-height: 1.6; }
 @keyframes flameBig { from { transform: scaleY(1.6) } to { transform: scaleY(2.2) } }
 
 @media (min-width: 640px) {
-  .galaxy { aspect-ratio: 1000 / 600; }
+  .galaxy { aspect-ratio: var(--ar-w, 1000 / 600); }
   .galaxy-bg:nth-of-type(1) { display: block; }
   .galaxy-bg:nth-of-type(2) { display: none; }
   .planet-btn { left: var(--xw); top: var(--yw); width: clamp(118px, 16%, 170px); }

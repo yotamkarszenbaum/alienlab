@@ -1,6 +1,6 @@
 // Kosmo's spaceship: one part per finished station, drawn over a dashed
 // outline of the parts still to come. Workshop parts add little star lights.
-import type { ShipPart } from '../engine/rewards';
+import { SHIP_PARTS, type ShipPart } from '../engine/rewards';
 
 const OUT = '#2b2350';
 const STAR_SPOTS: [number, number][] = [[44, 58], [256, 58], [28, 140], [272, 140], [44, 262], [256, 262], [92, 16], [208, 16]];
@@ -10,7 +10,7 @@ export function SpaceShip({ parts, lights = 0, flying = false, size = 'min(78vw,
   const has = (p: ShipPart) => parts.has(p);
   const HULL = 'M150 26 C 196 62, 210 140, 200 214 L 100 214 C 90 140, 104 62, 150 26 Z';
   return (
-    <svg viewBox="0 0 300 300" width={size} height={size} className={`spaceship ${flying ? 'spaceship--flying' : ''}`} role="img" aria-label={`החללית של קוסמו: ${parts.size} מתוך 7 חלקים`} data-parts={parts.size}>
+    <svg viewBox="0 0 300 300" width={size} height={size} className={`spaceship ${flying ? 'spaceship--flying' : ''}`} role="img" aria-label={`החללית של קוסמו: ${parts.size} מתוך ${SHIP_PARTS.length} חלקים`} data-parts={parts.size}>
       <defs>
         <clipPath id="ship-hull">
           <path d={HULL} />
@@ -26,6 +26,26 @@ export function SpaceShip({ parts, lights = 0, flying = false, size = 'min(78vw,
         </linearGradient>
       </defs>
       <g className="ship-all">
+        {/* side boosters (behind the hull and fins) */}
+        {[44, 256].map((x) => {
+          const body = `M${x - 12} 196 L${x - 12} 128 C ${x - 12} 102, ${x + 12} 102, ${x + 12} 128 L${x + 12} 196 Z`;
+          const strut = x < 150 ? `M${x + 12} 150 L 104 150` : `M${x - 12} 150 L 196 150`;
+          return has('boosters') ? (
+            <g key={x} data-part="boosters">
+              <path d={strut} stroke={OUT} strokeWidth="9" strokeLinecap="round" />
+              <path d={strut} stroke="#d9d3f2" strokeWidth="4" strokeLinecap="round" />
+              <path className="ship-flame" d={`M${x - 9} 198 Q ${x} 226 ${x + 9} 198 Z`} fill="#ffb547" stroke={OUT} strokeWidth="2.5" />
+              <path d={body} fill="#ff7b9c" stroke={OUT} strokeWidth="4" strokeLinejoin="round" />
+              <path d={`M${x - 12} 168 L${x + 12} 168`} stroke={OUT} strokeWidth="3" />
+              <circle cx={x} cy="128" r="5" fill="#fff" stroke={OUT} strokeWidth="2" />
+            </g>
+          ) : (
+            <g key={x} {...GHOST}>
+              <path d={strut} />
+              <path d={body} />
+            </g>
+          );
+        })}
         {/* engine + flames */}
         {has('engine') ? (
           <g>
@@ -92,6 +112,30 @@ export function SpaceShip({ parts, lights = 0, flying = false, size = 'min(78vw,
           <g {...GHOST}>
             <path d="M150 26 L 150 6" />
             <circle cx="150" cy="6" r="6" />
+          </g>
+        )}
+        {/* radar dish */}
+        {has('dish') ? (
+          <g data-part="dish">
+            <path d="M190 104 L 222 88" stroke={OUT} strokeWidth="5" strokeLinecap="round" />
+            <path d="M206 70 C 222 58, 248 72, 246 98 C 236 108, 214 104, 206 70 Z" fill="#eef2f8" stroke={OUT} strokeWidth="4" strokeLinejoin="round" />
+            <path d="M226 86 L 238 76" stroke={OUT} strokeWidth="3" strokeLinecap="round" />
+            <circle className="ship-blink" cx="239" cy="75" r="4" fill="#5be3a8" stroke={OUT} strokeWidth="2" />
+          </g>
+        ) : (
+          <path d="M206 70 C 222 58, 248 72, 246 98 C 236 108, 214 104, 206 70 Z" {...GHOST} />
+        )}
+        {/* flag */}
+        {has('flag') ? (
+          <g data-part="flag">
+            <path d="M110 96 L 86 40" stroke={OUT} strokeWidth="4" strokeLinecap="round" />
+            <path className="ship-flag" d="M86 40 L 60 46 L 66 60 L 92 54 Z" fill="#5be3a8" stroke={OUT} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M74 48 l1.5 3.5 l3.5 .5 l-2.6 2.4 l.7 3.6 l-3.1 -1.8 l-3.1 1.8 l.7 -3.6 l-2.6 -2.4 l3.5 -.5 z" fill="#ffd23f" />
+          </g>
+        ) : (
+          <g {...GHOST}>
+            <path d="M110 96 L 86 40" />
+            <path d="M86 40 L 60 46 L 66 60 L 92 54 Z" />
           </g>
         )}
         {/* lights */}

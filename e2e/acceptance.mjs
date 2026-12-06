@@ -334,7 +334,7 @@ const afterArrival = await h.stepType();
 note(
   'מפת הגלקסיה וסצנת הנחיתה',
   `כוכבי לכת במפה: ${mapInfo.planets}; החללית ליד: ${mapInfo.ship}; נחיתה בכניסה הראשונה: ${arrival.shown} ("${arrival.line.slice(0, 40)}…"); אחרי "יוצאים לדרך!": ${afterArrival}; מוזיקה: ${mapInfo.music} → ${arrival.music}`,
-  mapInfo.planets === 7 && mapInfo.ship === 'earth' && arrival.shown && arrival.line.includes('כדור הארץ') && afterArrival === 'discover' && mapInfo.music === 'space' && arrival.music === 'earth',
+  mapInfo.planets === 10 && mapInfo.ship === 'earth' && arrival.shown && arrival.line.includes('כדור הארץ') && afterArrival === 'discover' && mapInfo.music === 'space' && arrival.music === 'earth',
 );
 
 // ---- Test 2: Hebrew + RTL
@@ -778,7 +778,7 @@ const v2lab = {
   stations: await page.locator('[data-testid^=station-]:not([data-testid=station-practice])').count(),
   chips: await page.locator('[data-testid=station-practice] button').count(),
 };
-await page.screenshot({ path: SHOTS + 'd18c-lab-7-stations.png', fullPage: true });
+await page.screenshot({ path: SHOTS + 'd18c-lab-stations.png', fullPage: true });
 await h.click('[data-testid=practice-earth]');
 const practiceOpen = await h.exists('[data-testid=review-screen]');
 const practiceWords = [];
@@ -804,7 +804,7 @@ await h.click('[data-testid=home-btn]');
 note(
   'ארבע תחנות חדשות ותרגול נוסף לכל תחנה',
   `תחנות במעבדה: ${v2lab.stations}; "בעלי חיים" אחרי המעבדה: ${v2lab.animals}, "אוכל ושתייה": ${v2lab.food}; כפתורי תרגול נוסף: ${v2lab.chips}; תרגול "דברים בכדור הארץ": ${practiceWords.join(', ')}; בתחנה החדשה: רקע ${v2animals.scene}, שלב ${v2animals.step}, ציור "${v2animals.label}" (${v2animals.art} צורות)`,
-  v2lab.stations === 7 && v2lab.animals === 'available' && v2lab.food === 'locked' && v2lab.chips === 3 && practiceOpen && practiceWords.length === 2 && v2animals.scene === 'animals' && v2animals.step === 'fish-discover' && v2animals.art > 5,
+  v2lab.stations === 10 && v2lab.animals === 'available' && v2lab.food === 'locked' && v2lab.chips === 3 && practiceOpen && practiceWords.length === 2 && v2animals.scene === 'animals' && v2animals.step === 'fish-discover' && v2animals.art > 5,
 );
 
 // ---- Brain screen screenshot
@@ -1235,7 +1235,7 @@ await gotoParents(p3, h3);
 const spellCol = await h3.text(`[data-testid=spell-${spellInfo?.secondId}]`);
 const exposed3 = await p3.evaluate(() => document.querySelector('[data-testid=stat-exposed]').textContent);
 await p3.screenshot({ path: SHOTS + 'd26-parents-level3.png', fullPage: true });
-note('אזור הורים ברמה 3', `עמודת הרכבה ל-${spellInfo?.secondId}: "${spellCol}"; ${exposed3.replace(/\s+/g, ' ')}`, spellCol.includes('לבד') && exposed3.includes('מתוך 57'));
+note('אזור הורים ברמה 3', `עמודת הרכבה ל-${spellInfo?.secondId}: "${spellCol}"; ${exposed3.replace(/\s+/g, ' ')}`, spellCol.includes('לבד') && exposed3.includes('מתוך 81'));
 note('שגיאות JavaScript ברמה 3', p3errors.length ? p3errors.join(' | ') : 'אין', p3errors.length === 0);
 // ---- "New game" from the home screen (same device, new player)
 await h3.click('[data-testid=home-btn]');
@@ -1425,7 +1425,7 @@ async function playNewStations(level, ids) {
     localStorage.clear();
     localStorage.setItem(
       'alienlab:save',
-      JSON.stringify({ version: 2, createdAt: Date.now(), game: { introSeen: true, level: lv, completedUnits: ['earth', 'colors', 'lab'], unlockedUnits: ['earth', 'colors', 'lab', 'animals', 'food', 'clothes', 'school'] } }),
+      JSON.stringify({ version: 2, createdAt: Date.now(), game: { introSeen: true, level: lv, completedUnits: ['earth', 'colors', 'lab'], unlockedUnits: ['earth', 'colors', 'lab', 'animals', 'food', 'clothes', 'school', 'toys', 'body', 'house'] } }),
     );
   }, level);
   await p.reload();
@@ -1478,10 +1478,14 @@ async function playNewStations(level, ids) {
   await c.close();
   return out;
 }
-const newL1 = await playNewStations(1, ['animals', 'food', 'clothes', 'school']);
+const NEWER = ['animals', 'food', 'clothes', 'school', 'toys', 'body', 'house'];
+const newL1 = await playNewStations(1, NEWER);
 for (const [id, r] of Object.entries(newL1))
   note(`תחנה חדשה "${id}" ברמה 1 מההתחלה עד הסוף`, `רקע: ${r.scene}; סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && r.scene === id && /teach/.test(r.types) && /play/.test(r.types) && /says/.test(r.types) && /sounds/.test(r.types) && !/phonics|spell|read/.test(r.types));
-const newL3 = await playNewStations(3, ['animals', 'food', 'clothes', 'school']);
+const newL2 = await playNewStations(2, ['toys', 'body', 'house']);
+for (const [id, r] of Object.entries(newL2))
+  note(`תחנה חדשה "${id}" ברמה 2 מההתחלה עד הסוף`, `רקע: ${r.scene}; סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && r.scene === id && ['mixup', 'spell', 'fill', 'teach', 'play', 'phonics', 'build'].every((t) => r.types.includes(t)) && !/sounds|says|read/.test(r.types));
+const newL3 = await playNewStations(3, NEWER);
 for (const [id, r] of Object.entries(newL3))
   note(`תחנה חדשה "${id}" ברמה 3 מההתחלה עד הסוף`, `סוגי שלבים: ${r.types}; הושלמה: ${r.completed}`, r.ok && r.completed && ['mixup', 'spell', 'fill', 'teach', 'play', 'phonics', 'read', 'build'].every((t) => r.types.includes(t)) && !r.types.includes('sounds'));
 
@@ -1490,7 +1494,7 @@ for (const [id, r] of Object.entries(newL3))
 // =========================================================================
 {
   const shipParts = Object.entries(newL1).map(([id, r]) => `${id}→${r.shipPart}`).join(', ');
-  const expectParts = { animals: 'fins', food: 'engine', clothes: 'antenna', school: 'lights' };
+  const expectParts = { animals: 'fins', food: 'engine', clothes: 'antenna', school: 'lights', toys: 'boosters', body: 'dish', house: 'flag' };
   note('חלק חדש לחללית בסיום כל תחנה', shipParts, Object.entries(expectParts).every(([id, part]) => newL1[id]?.shipPart === part));
 
   const c = await browser.newContext({ viewport: { width: 1100, height: 860 }, locale: 'he-IL' });
@@ -1507,7 +1511,7 @@ for (const [id, r] of Object.entries(newL3))
       cat: wp({ hintedCorrect: 1 }),
       ball: wp({}), car: wp({}), cup: wp({}), fish: wp({}), banana: wp({}),
     };
-    const all = ['earth', 'colors', 'lab', 'animals', 'food', 'clothes', 'school'];
+    const all = ['earth', 'colors', 'lab', 'animals', 'food', 'clothes', 'school', 'toys', 'body', 'house'];
     localStorage.clear();
     localStorage.setItem('alienlab:save', JSON.stringify({ version: 2, createdAt: now, learning, game: { introSeen: true, level: 1, completedUnits: all, unlockedUnits: all, workshopParts: ['a', 'b', 'c'] } }));
   });
@@ -1528,7 +1532,7 @@ for (const [id, r] of Object.entries(newL3))
   await p.screenshot({ path: SHOTS + 'd51-spaceship.png', fullPage: true });
   if (canLaunch) await hh.click('[data-testid=launch-btn]', 1200);
   const flying = await p.locator('.spaceship--flying').count();
-  note('החללית של קוסמו', `במעבדה: ${labParts}/7; במסך: ${shipCount} חלקים, ${got} מסומנים; כוכבים מהסדנה: ${stars}; שיגור: ${canLaunch && flying > 0}`, row && labParts === '7' && shipCount === '7' && got === 7 && stars === 3 && canLaunch && flying > 0);
+  note('החללית של קוסמו', `במעבדה: ${labParts}/10; במסך: ${shipCount} חלקים, ${got} מסומנים; כוכבים מהסדנה: ${stars}; שיגור: ${canLaunch && flying > 0}`, row && labParts === '10' && shipCount === '10' && got === 10 && stars === 3 && canLaunch && flying > 0);
   await sleep(3500);
   await hh.click('[data-testid=home-btn]');
 

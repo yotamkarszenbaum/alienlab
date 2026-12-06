@@ -270,4 +270,7 @@ export const CATEGORY_HE: Record<WordDef['category'], string> = {
   clothing: 'זה בגד',
   weather: 'זה מזג אוויר',
   school: 'זה משהו מבית הספר',
+  toy: 'זה צעצוע',
+  body: 'זה חלק בגוף',
+  home: 'זה משהו מהבית',
 };

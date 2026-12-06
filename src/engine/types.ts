@@ -17,7 +17,11 @@ export type MoreKind =
   | 'fish' | 'bird' | 'cow' | 'frog' | 'lion' | 'monkey' | 'elephant' | 'rabbit'
   | 'bread' | 'milk' | 'egg' | 'banana' | 'pizza' | 'cake' | 'cheese' | 'water'
   | 'shirt' | 'shoes' | 'sun' | 'rain' | 'dress' | 'coat' | 'snow' | 'socks'
-  | 'book' | 'pen' | 'bag' | 'chair' | 'pencil' | 'ruler' | 'clock' | 'eraser';
+  | 'book' | 'pen' | 'bag' | 'chair' | 'pencil' | 'ruler' | 'clock' | 'eraser'
+  // version 2.4: toys, the body, the house
+  | 'doll' | 'kite' | 'robot' | 'drum' | 'bus' | 'bike' | 'balloon' | 'puzzle'
+  | 'head' | 'hand' | 'eye' | 'nose' | 'ear' | 'leg' | 'mouth' | 'foot'
+  | 'bed' | 'lamp' | 'window' | 'sofa' | 'bath' | 'rug' | 'mirror' | 'pillow';
 export type Kind = CoreKind | MoreKind;
 
 /** Where an item is relative to another object (IN / ON / UNDER). */
@@ -53,7 +57,7 @@ export interface ItemSpec {
 
 // ------------------------------- Content ----------------------------------
 
-export type WordCategory = 'object' | 'animal' | 'color' | 'size' | 'action' | 'number' | 'place' | 'food' | 'clothing' | 'weather' | 'school';
+export type WordCategory = 'object' | 'animal' | 'color' | 'size' | 'action' | 'number' | 'place' | 'food' | 'clothing' | 'weather' | 'school' | 'toy' | 'body' | 'home';
 
 export type TaskType =
   | 'picture_to_word' // 1. identify the word from a picture
@@ -305,7 +309,7 @@ export interface MissionDef {
   unitId: string;
   titleHe: string;
   introHe: string;
-  scene: 'supply' | 'colors' | 'door' | 'zoo' | 'picnic' | 'suitcase' | 'schoolbag';
+  scene: 'supply' | 'colors' | 'door' | 'zoo' | 'picnic' | 'suitcase' | 'schoolbag' | 'toyshop' | 'robotfriend' | 'room';
   /** Alien ability that must exist before the mission can run. */
   requiredAbility?: string;
   steps: MissionStepDef[];
